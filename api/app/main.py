@@ -1,0 +1,26 @@
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import get_session
+
+app = FastAPI(title="Cafe Menu API", version="0.1.0")
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/health/db")
+async def health_db(session: AsyncSession = Depends(get_session)) -> dict:
+    """Confere a conexão e garante que o papel da API NÃO ignora RLS."""
+    row = (
+        await session.execute(
+            text(
+                "SELECT current_user AS role, r.rolsuper, r.rolbypassrls "
+                "FROM pg_roles r WHERE r.rolname = current_user"
+            )
+        )
+    ).one()
+    return {"role": row.role, "superuser": row.rolsuper, "bypass_rls": row.rolbypassrls}
