@@ -1,5 +1,6 @@
 from httpx import ASGITransport, AsyncClient
 
+from app.config import settings
 from app.main import app
 
 
@@ -16,6 +17,6 @@ async def test_api_role_cannot_bypass_rls():
         r = await c.get("/health/db")
     body = r.json()
     assert r.status_code == 200
-    assert body["role"] == "cafe_app"
+    assert body["role"] == settings.db_cafe_user
     assert body["superuser"] is False
     assert body["bypass_rls"] is False

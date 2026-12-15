@@ -17,7 +17,9 @@ uvicorn app.main:app --reload
 - Docs da API: http://localhost:8000/docs
 - Testes: `cd api && pytest`
 - Resetar o banco (reexecuta `db/init`): `docker compose down -v && docker compose up -d db`
+- Trocar `DB_VERSION` (versão maior do Postgres) ou qualquer variável `DB_*` do papel/banco exige recriar o volume: `docker compose down -v`
 
 ## Papéis do banco
-- `cafe_owner`: dono do schema, usado só pelas migrations.
-- `cafe_app`: usado pela API; sem SUPERUSER e sem BYPASSRLS, para o RLS valer.
+- `DB_USER` (padrão `postgres`): dono do schema; em dev também roda as migrations.
+- `DB_CAFE_USER` (padrão `cafe_app`): usado pela API; sem SUPERUSER e sem BYPASSRLS, para o RLS valer.
+Os dois são criados/configurados por `db/init/01-roles.sh` + `db/roles.sql`.

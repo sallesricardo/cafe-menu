@@ -1,18 +1,23 @@
 services:
   db:
-    image: postgres:17
+    image: postgres:${DB_VERSION:-18}
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+      POSTGRES_DB: ${DB_DATA:-cafe}
+      # lidas por db/init/01-roles.sh
+      CAFE_APP_USER: ${DB_CAFE_USER:-cafe_app}
+      CAFE_APP_PASS: ${DB_CAFE_PASS:-app_dev}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18+: montar em /var/lib/postgresql (o PGDATA fica num subdiretório da versão)
+      - pgdata:/var/lib/postgresql
       # roda apenas na primeira inicialização do volume
       - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/roles.sql:/sql/roles.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 5s
       timeout: 3s
       retries: 10
