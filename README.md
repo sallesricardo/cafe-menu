@@ -12,6 +12,7 @@ cd api
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 alembic upgrade head
+python -m app.seed
 uvicorn app.main:app --reload
 ```
 
@@ -56,3 +57,14 @@ op.execute("""
 
 - `tests/test_rls.py` falha se alguma tabela com `tenant_id` ficar sem RLS (exceção temporária: `memberships`).
 - Testes de isolamento devem conectar com `settings.database_url` (papel da API), nunca com a conexão das migrations.
+
+### Como o tenant chega ao banco (`app/tenancy.py`)
+
+- Rotas públicas: `/t/{slug}/...` usam a dependência `TenantSession`, que busca o tenant pelo slug
+  (tabela global), executa `set_config('app.tenant_id', ..., true)` e entrega uma sessão com RLS ativa.
+  Experimente: `GET /t/cafe-central/categories` e `GET /t/padaria-sol/categories` (após o seed).
+- Os endpoints **não** fazem `commit`: a dependência faz ao fim da requisição (e rollback em caso de erro).
+- Se um endpoint chamar `session.commit()` no meio, o contexto é reaplicado na transação seguinte (listener `after_begin`).
+- Nos modelos e consultas não existe `WHERE tenant_id = ...`: quem filtra é o RLS. Não adicione.
+- No Dia 6, o tenant das rotas do painel passa a vir do JWT (nova dependência no mesmo molde).
+
