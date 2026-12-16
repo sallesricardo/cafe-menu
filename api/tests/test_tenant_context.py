@@ -85,15 +85,18 @@ async def write_client(api_sessionmaker):
 
 
 async def owner_view(session, slug: str) -> list[str]:
-    """Lê como dono do schema (superusuário em dev), ignorando RLS."""
+    """Lê como dono do schema (superusuário em dev), ignorando RLS.
+
+    Sem ORDER BY no SQL: a ordem de texto depende da collation do banco (C põe maiúsculas
+    antes; en_US ignora caixa). Os testes comparam conjuntos ordenados em Python.
+    """
     rows = await session.execute(
         text(
-            "SELECT c.name FROM categories c JOIN tenants t ON t.id = c.tenant_id "
-            "WHERE t.slug = :s ORDER BY c.name"
+            "SELECT c.name FROM categories c JOIN tenants t ON t.id = c.tenant_id WHERE t.slug = :s"
         ),
         {"s": slug},
     )
-    return list(rows.scalars())
+    return sorted(rows.scalars())
 
 
 async def test_insert_without_tenant_id_lands_in_the_right_tenant(write_client, tenants, session):
@@ -110,11 +113,9 @@ async def test_context_survives_a_commit_in_the_middle_of_the_request(
     r = await write_client.post("/t/rls-test-b/two-transactions")
     assert r.status_code == 200
 
-    assert await owner_view(session, "rls-test-b") == [
-        "Salgados",
-        "antes-do-commit",
-        "depois-do-commit",
-    ]
+    assert await owner_view(session, "rls-test-b") == sorted(
+        ["Salgados", "antes-do-commit", "depois-do-commit"]
+    )
 
 
 async def test_failed_request_is_rolled_back(write_client, tenants, session):

@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -6,15 +8,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Membership, Role, Tenant, User
 
 
-async def make_tenant(session: AsyncSession, slug: str = "cafe-central") -> Tenant:
-    tenant = Tenant(slug=slug, name="Café Central")
+def unique_slug() -> str:
+    # único por chamada: não colide com o seed (cafe-central...) nem com dados de dev
+    return f"model-test-{uuid.uuid4().hex[:10]}"
+
+
+def unique_email() -> str:
+    return f"{uuid.uuid4().hex[:10]}@example.com"
+
+
+async def make_tenant(session: AsyncSession, slug: str | None = None) -> Tenant:
+    tenant = Tenant(slug=slug or unique_slug(), name="Café Central")
     session.add(tenant)
     await session.flush()
     return tenant
 
 
-async def make_user(session: AsyncSession, email: str = "ana@example.com") -> User:
-    user = User(email=email, full_name="Ana")
+async def make_user(session: AsyncSession, email: str | None = None) -> User:
+    user = User(email=email or unique_email(), full_name="Ana")
     session.add(user)
     await session.flush()
     return user
@@ -48,15 +59,15 @@ async def test_invalid_slug_is_rejected(session: AsyncSession, slug: str):
 
 
 async def test_slug_is_unique(session: AsyncSession):
-    await make_tenant(session, "cafe-central")
-    session.add(Tenant(slug="cafe-central", name="Outro"))
+    tenant = await make_tenant(session)
+    session.add(Tenant(slug=tenant.slug, name="Outro"))
     with pytest.raises(IntegrityError):
         await session.flush()
 
 
 async def test_email_is_unique_ignoring_case(session: AsyncSession):
-    await make_user(session, "ana@example.com")
-    session.add(User(email="ANA@example.com"))
+    user = await make_user(session)
+    session.add(User(email=user.email.upper()))
     with pytest.raises(IntegrityError):
         await session.flush()
 
