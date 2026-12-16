@@ -32,12 +32,16 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] `alembic check` sem diferenças e `alembic downgrade base` funciona
   - [x] `pytest` passa (inclui os testes de modelo)
   - [x] Commit com a migration `0001`
-- [ ] **Dia 3 (qua):** papel da API no banco, RLS e `FORCE ROW LEVEL SECURITY` em uma tabela de teste
-  - [ ] `alembic upgrade head` aplica a migration `0002` (função `app_tenant_id()`, tabela `categories`, policy)
-  - [ ] `pytest` passa, incluindo `tests/test_rls.py` (conexão como papel da API)
-  - [ ] Conferir no `psql`: `\d+ categories` mostra "forced row security enabled"
-  - [ ] Commit com a migration `0002`
+- [x] **Dia 3 (qua):** papel da API no banco, RLS e `FORCE ROW LEVEL SECURITY` em uma tabela de teste
+  - [x] `alembic upgrade head` aplica a migration `0002` (função `app_tenant_id()`, tabela `categories`, policy)
+  - [x] `pytest` passa, incluindo `tests/test_rls.py` (conexão como papel da API)
+  - [x] Conferir no `psql`: `\d+ categories` mostra "forced row security enabled"
+  - [x] Commit com a migration `0002`
 - [ ] **Dia 4 (qui):** dependência do FastAPI que define `app.tenant_id` por transação (`set_config`)
+  - [ ] `python -m app.seed` cria 2 cafeterias de demonstração (rodar 2x não duplica)
+  - [ ] `GET /t/cafe-central/categories` e `/t/padaria-sol/categories` devolvem listas diferentes; slug inexistente dá 404
+  - [ ] `pytest` passa (inclui `tests/test_tenant_context.py` com 60 requisições concorrentes)
+  - [ ] Commit com `app/tenancy.py`
 - [ ] **Dia 5 (sex):** testes de isolamento (tenant A não lê, não escreve e não atualiza dados do B, usando a conexão do papel da API) e ADR-001
 
 ## Semana 2 — Auth e API do cardápio
