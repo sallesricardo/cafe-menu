@@ -68,3 +68,6 @@ op.execute("""
 - Nos modelos e consultas não existe `WHERE tenant_id = ...`: quem filtra é o RLS. Não adicione.
 - No Dia 6, o tenant das rotas do painel passa a vir do JWT (nova dependência no mesmo molde).
 
+## Decisões de arquitetura
+
+- [ADR-001: Isolamento multi-tenant com RLS](docs/adr/0001-isolamento-multitenant-com-rls.md)

@@ -37,12 +37,16 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] `pytest` passa, incluindo `tests/test_rls.py` (conexão como papel da API)
   - [x] Conferir no `psql`: `\d+ categories` mostra "forced row security enabled"
   - [x] Commit com a migration `0002`
-- [ ] **Dia 4 (qui):** dependência do FastAPI que define `app.tenant_id` por transação (`set_config`)
-  - [ ] `python -m app.seed` cria 2 cafeterias de demonstração (rodar 2x não duplica)
-  - [ ] `GET /t/cafe-central/categories` e `/t/padaria-sol/categories` devolvem listas diferentes; slug inexistente dá 404
-  - [ ] `pytest` passa (inclui `tests/test_tenant_context.py` com 60 requisições concorrentes)
-  - [ ] Commit com `app/tenancy.py`
+- [x] **Dia 4 (qui):** dependência do FastAPI que define `app.tenant_id` por transação (`set_config`)
+  - [x] `python -m app.seed` cria 2 cafeterias de demonstração (rodar 2x não duplica)
+  - [x] `GET /t/cafe-central/categories` e `/t/padaria-sol/categories` devolvem listas diferentes; slug inexistente dá 404
+  - [x] `pytest` passa (inclui `tests/test_tenant_context.py` com 60 requisições concorrentes)
+  - [x] Commit com `app/tenancy.py`
 - [ ] **Dia 5 (sex):** testes de isolamento (tenant A não lê, não escreve e não atualiza dados do B, usando a conexão do papel da API) e ADR-001
+  - [ ] `pytest` passa (inclui `tests/test_isolation.py`)
+  - [ ] Ler o ADR-001 em `docs/adr/` e conferir se reflete o que foi construído
+  - [ ] Commit da Semana 1 e tag `semana-1`
+  - [ ] (opcional) banco `cafe_test` separado para os testes
 
 ## Semana 2 — Auth e API do cardápio
 

@@ -3,41 +3,15 @@ o mesmo de produção, e não como o dono do schema (que em dev é superusuário
 Requer o banco migrado: `alembic upgrade head`.
 """
 
-import uuid
-from collections.abc import AsyncIterator
-
 import pytest
+from helpers import category_names, set_tenant
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
-from sqlalchemy.pool import NullPool
-
-from app.config import settings
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 # Tabelas com tenant_id que ainda NÃO têm RLS por decisão adiada (policy depende do
 # login, Dia 6). Ao tratar, remova da lista: o teste passa a exigir RLS nelas também.
 RLS_EXEMPT = {"memberships"}
-
-
-@pytest.fixture
-async def api_conn(tenants) -> AsyncIterator[AsyncConnection]:
-    # depende de `tenants` para ser desmontada ANTES dele: o rollback libera os locks,
-    # senão o DELETE da limpeza dos tenants espera para sempre.
-    engine = create_async_engine(settings.database_url, poolclass=NullPool)
-    async with engine.connect() as conn:
-        yield conn
-        await conn.rollback()
-    await engine.dispose()
-
-
-async def set_tenant(conn: AsyncConnection, tenant_id: uuid.UUID) -> None:
-    # true = vale só até o fim da transação (é o que a API fará no Dia 4)
-    await conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant_id)})
-
-
-async def category_names(conn: AsyncConnection) -> list[str]:
-    result = await conn.execute(text("SELECT name FROM categories ORDER BY name"))
-    return list(result.scalars())
 
 
 async def test_api_role_does_not_bypass_rls(api_conn: AsyncConnection):

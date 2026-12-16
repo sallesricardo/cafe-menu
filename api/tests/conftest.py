@@ -5,6 +5,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
@@ -87,3 +88,31 @@ async def client(api_sessionmaker) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def category_ids(tenants) -> dict[str, uuid.UUID]:
+    """Id de cada categoria criada por `tenants`, indexado pelo nome (Cafés, Doces, Salgados)."""
+    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
+    async with engine.connect() as conn:
+        rows = await conn.execute(
+            text("SELECT id, name FROM categories WHERE tenant_id = ANY(:t)"),
+            {"t": list(tenants)},
+        )
+        ids = {r.name: r.id for r in rows}
+    await engine.dispose()
+    return ids
+
+
+@pytest.fixture
+async def api_conn(tenants) -> AsyncIterator[AsyncConnection]:
+    """Conexão crua do papel da API (sem contexto de tenant até o teste definir um).
+
+    Depende de `tenants` para ser desmontada ANTES dele: o rollback libera os locks, senão o
+    DELETE da limpeza dos tenants espera para sempre.
+    """
+    engine = create_async_engine(settings.database_url, poolclass=NullPool)
+    async with engine.connect() as conn:
+        yield conn
+        await conn.rollback()
+    await engine.dispose()
