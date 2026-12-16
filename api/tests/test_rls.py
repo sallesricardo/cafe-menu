@@ -20,35 +20,6 @@ RLS_EXEMPT = {"memberships"}
 
 
 @pytest.fixture
-async def tenants() -> AsyncIterator[tuple[uuid.UUID, uuid.UUID]]:
-    """Dois tenants com categorias, criados pela conexão do dono e removidos ao final."""
-    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
-    async with engine.begin() as conn:
-        await conn.execute(text("DELETE FROM tenants WHERE slug LIKE 'rls-test-%'"))
-        rows = (
-            await conn.execute(
-                text(
-                    "INSERT INTO tenants (slug, name) VALUES ('rls-test-a', 'A'), "
-                    "('rls-test-b', 'B') RETURNING id, slug"
-                )
-            )
-        ).all()
-        ids = {r.slug: r.id for r in rows}
-        a, b = ids["rls-test-a"], ids["rls-test-b"]
-        await conn.execute(
-            text(
-                "INSERT INTO categories (tenant_id, name) VALUES "
-                "(:a, 'Cafés'), (:a, 'Doces'), (:b, 'Salgados')"
-            ),
-            {"a": a, "b": b},
-        )
-    yield a, b
-    async with engine.begin() as conn:
-        await conn.execute(text("DELETE FROM tenants WHERE slug LIKE 'rls-test-%'"))
-    await engine.dispose()
-
-
-@pytest.fixture
 async def api_conn(tenants) -> AsyncIterator[AsyncConnection]:
     # depende de `tenants` para ser desmontada ANTES dele: o rollback libera os locks,
     # senão o DELETE da limpeza dos tenants espera para sempre.

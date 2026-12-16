@@ -1,10 +1,19 @@
+import uuid
 from collections.abc import AsyncIterator
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.pool import NullPool
 
 from app.config import settings
+from app.db import get_sessionmaker
+from app.main import app
 
 
 @pytest.fixture
@@ -13,7 +22,7 @@ async def session() -> AsyncIterator[AsyncSession]:
 
     Requer o banco migrado: `alembic upgrade head`.
     Atenção: em dev esse papel é superusuário e ignora RLS. Testes de isolamento entre
-    tenants (Dia 5) devem usar settings.database_url (papel da API), não esta fixture.
+    tenants devem usar settings.database_url (papel da API), não esta fixture.
     """
     engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
     async with engine.connect() as conn:
@@ -27,3 +36,54 @@ async def session() -> AsyncIterator[AsyncSession]:
             await s.close()
             await outer.rollback()
     await engine.dispose()
+
+
+@pytest.fixture
+async def tenants() -> AsyncIterator[tuple[uuid.UUID, uuid.UUID]]:
+    """Dois tenants com categorias, criados pela conexão do dono e removidos ao final.
+
+    A: slug rls-test-a, categorias Cafés e Doces. B: slug rls-test-b, categoria Salgados.
+    """
+    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
+    async with engine.begin() as conn:
+        await conn.execute(text("DELETE FROM tenants WHERE slug LIKE 'rls-test-%'"))
+        rows = (
+            await conn.execute(
+                text(
+                    "INSERT INTO tenants (slug, name) VALUES ('rls-test-a', 'A'), "
+                    "('rls-test-b', 'B') RETURNING id, slug"
+                )
+            )
+        ).all()
+        ids = {r.slug: r.id for r in rows}
+        a, b = ids["rls-test-a"], ids["rls-test-b"]
+        await conn.execute(
+            text(
+                "INSERT INTO categories (tenant_id, name) VALUES "
+                "(:a, 'Cafés'), (:a, 'Doces'), (:b, 'Salgados')"
+            ),
+            {"a": a, "b": b},
+        )
+    yield a, b
+    async with engine.begin() as conn:
+        await conn.execute(text("DELETE FROM tenants WHERE slug LIKE 'rls-test-%'"))
+    await engine.dispose()
+
+
+@pytest.fixture
+async def api_sessionmaker() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Fábrica de sessões do papel da API, com um pool pequeno de propósito: poucas conexões
+    atendendo muitas requisições de tenants diferentes é onde um vazamento apareceria.
+    Uma por teste, porque o engine global ficaria preso ao event loop do primeiro teste.
+    """
+    engine = create_async_engine(settings.database_url, pool_size=5, max_overflow=0)
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
+@pytest.fixture
+async def client(api_sessionmaker) -> AsyncIterator[AsyncClient]:
+    app.dependency_overrides[get_sessionmaker] = lambda: api_sessionmaker
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        yield c
+    app.dependency_overrides.clear()
