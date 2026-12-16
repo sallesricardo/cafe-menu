@@ -4,7 +4,7 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, ForeignKey, Index, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, Timestamps, UUIDPrimaryKey
+from app.models.base import Base, TenantOwned, Timestamps, UUIDPrimaryKey
 
 
 class Role(StrEnum):
@@ -72,3 +72,13 @@ class Membership(UUIDPrimaryKey, Timestamps, Base):
 
     tenant: Mapped[Tenant] = relationship(back_populates="memberships")
     user: Mapped[User] = relationship(back_populates="memberships")
+
+
+class Category(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
+    """Categoria do cardápio (Café, Doces...). Primeira tabela com RLS por tenant."""
+
+    __tablename__ = "categories"
+    __table_args__ = (UniqueConstraint("tenant_id", "name", name="uq_categories_tenant_name"),)
+
+    name: Mapped[str]
+    position: Mapped[int] = mapped_column(default=0, server_default="0")

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, MetaData, func, text
+from sqlalchemy import DateTime, ForeignKey, MetaData, func, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Nomes previsíveis para constraints e índices: migrations limpas e fáceis de revisar.
@@ -33,3 +33,17 @@ class UUIDPrimaryKey:
 class Timestamps:
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class TenantOwned:
+    """Tabela que pertence a um tenant. Toda tabela com este mixin PRECISA de RLS
+    (ver migration 0002 e tests/test_rls.py, que falha se alguma ficar sem).
+
+    O default vem do contexto da transação (app.tenant_id), então o INSERT pode omitir
+    tenant_id; a policy WITH CHECK garante que ele nunca seja de outro tenant.
+    """
+
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tenants.id", ondelete="CASCADE"),
+        server_default=text("app_tenant_id()"),
+    )

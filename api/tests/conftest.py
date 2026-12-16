@@ -18,7 +18,9 @@ async def session() -> AsyncIterator[AsyncSession]:
     engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
     async with engine.connect() as conn:
         outer = await conn.begin()
-        s = AsyncSession(bind=conn, expire_on_commit=False, join_transaction_mode="create_savepoint")
+        s = AsyncSession(
+            bind=conn, expire_on_commit=False, join_transaction_mode="create_savepoint"
+        )
         try:
             yield s
         finally:

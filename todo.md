@@ -27,12 +27,16 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] `pytest` passa nos dois testes
   - [x] `/docs` abre e `/health/db` mostra o papel da API com `bypass_rls: false`
   - [x] Primeiro commit feito
-- [ ] **Dia 2 (ter):** SQLAlchemy async, Alembic, tabelas `tenants`, `users`, `memberships`
-  - [ ] `alembic upgrade head` cria as 3 tabelas (+ `alembic_version`)
-  - [ ] `alembic check` sem diferenças e `alembic downgrade base` funciona
-  - [ ] `pytest` passa (inclui os testes de modelo)
-  - [ ] Commit com a migration `0001`
+- [x] **Dia 2 (ter):** SQLAlchemy async, Alembic, tabelas `tenants`, `users`, `memberships`
+  - [x] `alembic upgrade head` cria as 3 tabelas (+ `alembic_version`)
+  - [x] `alembic check` sem diferenças e `alembic downgrade base` funciona
+  - [x] `pytest` passa (inclui os testes de modelo)
+  - [x] Commit com a migration `0001`
 - [ ] **Dia 3 (qua):** papel da API no banco, RLS e `FORCE ROW LEVEL SECURITY` em uma tabela de teste
+  - [ ] `alembic upgrade head` aplica a migration `0002` (função `app_tenant_id()`, tabela `categories`, policy)
+  - [ ] `pytest` passa, incluindo `tests/test_rls.py` (conexão como papel da API)
+  - [ ] Conferir no `psql`: `\d+ categories` mostra "forced row security enabled"
+  - [ ] Commit com a migration `0002`
 - [ ] **Dia 4 (qui):** dependência do FastAPI que define `app.tenant_id` por transação (`set_config`)
 - [ ] **Dia 5 (sex):** testes de isolamento (tenant A não lê, não escreve e não atualiza dados do B, usando a conexão do papel da API) e ADR-001
 

@@ -36,3 +36,23 @@ alembic check                                          # falha se os modelos div
 alembic downgrade -1                                   # desfaz a última
 alembic upgrade head --sql                             # só imprime o SQL
 ```
+
+## Multi-tenant e RLS
+
+- `tenants` e `users` são tabelas globais. Tudo que pertence a uma cafeteria tem `tenant_id` e RLS.
+- A API define o tenant em cada transação com `set_config('app.tenant_id', ..., true)`; sem isso as
+  consultas não retornam nada (falha fechada).
+- **Tabela nova de tenant:** use o mixin `TenantOwned` no modelo e, na migration (o autogenerate não cria policies), adicione:
+
+```python
+op.execute("ALTER TABLE minha_tabela ENABLE ROW LEVEL SECURITY")
+op.execute("ALTER TABLE minha_tabela FORCE ROW LEVEL SECURITY")
+op.execute("""
+    CREATE POLICY tenant_isolation ON minha_tabela
+        USING (tenant_id = (SELECT app_tenant_id()))
+        WITH CHECK (tenant_id = (SELECT app_tenant_id()))
+""")
+```
+
+- `tests/test_rls.py` falha se alguma tabela com `tenant_id` ficar sem RLS (exceção temporária: `memberships`).
+- Testes de isolamento devem conectar com `settings.database_url` (papel da API), nunca com a conexão das migrations.
