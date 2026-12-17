@@ -36,8 +36,41 @@ async def register(client, email: str, password: str = PASSWORD, **extra):
 async def login_token(client, email: str, password: str = PASSWORD) -> str:
     r = await client.post("/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
+    # o httpx guardaria o cookie e o enviaria em todas as chamadas seguintes; os testes passam
+    # o token explicitamente (cookie(token)) para controlar quem está autenticado em cada uma
+    client.cookies.clear()
     return r.cookies["access_token"]
 
 
 def cookie(token: str) -> dict[str, str]:
     return {"Cookie": f"access_token={token}"}
+
+
+async def _with_tenant(tenant_id: uuid.UUID, sql: str, **params) -> None:
+    """Executa SQL como dono do schema com o contexto do tenant (memberships tem RLS forçada)."""
+    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
+    async with engine.begin() as conn:
+        await conn.execute(
+            text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant_id)}
+        )
+        await conn.execute(text(sql), params)
+    await engine.dispose()
+
+
+async def add_membership(tenant_id: uuid.UUID, user_id: uuid.UUID, role: str) -> None:
+    await _with_tenant(
+        tenant_id,
+        "INSERT INTO memberships (tenant_id, user_id, role) VALUES (:t, :u, :r)",
+        t=tenant_id,
+        u=user_id,
+        r=role,
+    )
+
+
+async def remove_membership(tenant_id: uuid.UUID, user_id: uuid.UUID) -> None:
+    await _with_tenant(
+        tenant_id,
+        "DELETE FROM memberships WHERE tenant_id = :t AND user_id = :u",
+        t=tenant_id,
+        u=user_id,
+    )

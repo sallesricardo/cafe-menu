@@ -78,7 +78,13 @@ class Category(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
     """Categoria do cardápio (Café, Doces...). Primeira tabela com RLS por tenant."""
 
     __tablename__ = "categories"
-    __table_args__ = (UniqueConstraint("tenant_id", "name", name="uq_categories_tenant_name"),)
+    __table_args__ = (
+        CheckConstraint("char_length(btrim(name)) BETWEEN 1 AND 60", name="name_length"),
+    )
 
     name: Mapped[str]
     position: Mapped[int] = mapped_column(default=0, server_default="0")
+
+
+# nome único por cafeteria sem diferenciar maiúsculas ("Doces" e "doces" são a mesma categoria)
+Index("uq_categories_tenant_name_lower", Category.tenant_id, func.lower(Category.name), unique=True)

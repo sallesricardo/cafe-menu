@@ -21,6 +21,8 @@ credenciais, e o cardápio público não exige login.
 4. **O token identifica só o usuário, não o tenant.** O tenant ativo vem da URL e é validado pelos
    vínculos em `memberships`. Assim trocar de cafeteria não exige novo token, e remover um vínculo
    vale na hora, porque ele é consultado a cada requisição.
+   Implementado em `app/access.py` (`Member`, `Manager`, `require_role`): quem não tem vínculo recebe
+   404 (igual a um slug inexistente) e quem tem vínculo sem o papel necessário recebe 403.
 5. **Contexto no banco:** depois de autenticar, a API define `app.user_id` na transação. A policy de
    `memberships` deixa o usuário ler os próprios vínculos e a equipe do tenant atual, mas só permite
    **escrever** com contexto de tenant (ver ADR-001).

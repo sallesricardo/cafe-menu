@@ -5,7 +5,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Membership, Role, Tenant, User
+from app.models import Category, Membership, Role, Tenant, User
 
 
 def unique_slug() -> str:
@@ -109,3 +109,22 @@ async def test_deleting_a_tenant_removes_its_memberships(session: AsyncSession):
 
     assert (await session.scalars(select(Membership))).all() == []
     assert (await session.get(User, user.id)) is not None  # o usuário continua existindo
+
+
+async def test_category_names_are_unique_per_tenant_ignoring_case(session: AsyncSession):
+    tenant = await make_tenant(session)
+    await as_tenant(session, tenant)
+    session.add(Category(tenant_id=tenant.id, name="Doces"))
+    await session.flush()
+    session.add(Category(tenant_id=tenant.id, name="DOCES"))
+    with pytest.raises(IntegrityError):
+        await session.flush()
+
+
+@pytest.mark.parametrize("name", ["", "   ", "x" * 61])
+async def test_category_name_length_is_enforced_by_the_database(session: AsyncSession, name: str):
+    tenant = await make_tenant(session)
+    await as_tenant(session, tenant)
+    session.add(Category(tenant_id=tenant.id, name=name))
+    with pytest.raises(IntegrityError):
+        await session.flush()

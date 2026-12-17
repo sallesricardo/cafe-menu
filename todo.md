@@ -17,6 +17,7 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [x] `DB_USER` roda as migrations (superusuário em dev, dono do schema em produção)
 - [x] A API conecta como `DB_CAFE_USER` (sem `SUPERUSER` e sem `BYPASSRLS`)
 - [x] Auth: o JWT identifica só o usuário; o tenant ativo vem da URL e é validado pelos vínculos (`memberships`)
+- [ ] Dia 9: decidir o que acontece ao excluir uma categoria que tem itens (proposta: `ON DELETE RESTRICT` e resposta 409)
 - [ ] Antes do deploy: limite de tentativas de login (rate limit) e revisão de CORS/CSRF
 - [ ] Provisionamento de produção: criar o papel da API e os privilégios padrões (reaproveitar `db/roles.sql`)
 
@@ -58,13 +59,18 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] No `/docs`: registrar, fazer login e chamar `GET /auth/me` (o cookie vai junto automaticamente)
   - [x] Definir `JWT_SECRET` no seu `.env` (copie de `.env.example`)
   - [x] Commit com a migration `0003` e o ADR-002
-- [ ] **Dia 7 (ter):** criar tenant no cadastro, com o usuário como dono
-  - [ ] `pytest` passa (inclui `test_tenant_creation.py`)
-  - [ ] No `/docs`: `POST /auth/register` com `cafe_name`, login e `GET /auth/me` mostrando a cafeteria como `owner`
-  - [ ] `POST /tenants` cria uma segunda cafeteria; slug `admin` dá 422
-  - [ ] Adicionar `MAX_OWNED_TENANTS` ao seu `.env` (copie de `.env.example`)
-  - [ ] Commit com `app/services/tenants.py`
+- [x] **Dia 7 (ter):** criar tenant no cadastro, com o usuário como dono
+  - [x] `pytest` passa (inclui `test_tenant_creation.py`)
+  - [x] No `/docs`: `POST /auth/register` com `cafe_name`, login e `GET /auth/me` mostrando a cafeteria como `owner`
+  - [x] `POST /tenants` cria uma segunda cafeteria; slug `admin` dá 422
+  - [x] Adicionar `MAX_OWNED_TENANTS` ao seu `.env` (copie de `.env.example`)
+  - [x] Commit com `app/services/tenants.py`
 - [ ] **Dia 8 (qua):** CRUD de categorias, com ordenação
+  - [ ] `alembic upgrade head` aplica a `0004` e `alembic check` não acusa diferenças
+  - [ ] `pytest` passa (inclui `test_admin_categories.py`)
+  - [ ] No `/docs` (logado): criar 3 categorias, reordenar com `PUT /admin/{slug}/categories/order` e conferir em `GET /t/{slug}/categories`
+  - [ ] Conferir: um usuário sem vínculo recebe 404 e a equipe (`staff`) recebe 403 ao escrever
+  - [ ] Commit com `app/access.py` e a migration `0004`
 - [ ] **Dia 9 (qui):** CRUD de itens e opções
 - [ ] **Dia 10 (sex):** testes de API, paginação e erros padronizados
 

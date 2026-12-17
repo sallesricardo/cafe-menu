@@ -94,3 +94,28 @@ Em `ENVIRONMENT=prod` a API não sobe com o segredo padrão. Gere um com
 - Endereços reservados (`admin`, `api`, `auth`, `www`...) são recusados, para não colidir com rotas e subdomínios do sistema.
 - Cada usuário pode ser dono de até `MAX_OWNED_TENANTS` cafeterias (padrão 3).
 - A criação é uma única transação: tenant, contexto de tenant e vínculo de dono. Se algo falhar no cadastro com cafeteria, o usuário também não é criado.
+
+## Painel: acesso por cafeteria (`app/access.py`)
+
+As rotas `/admin/{slug}/...` identificam a cafeteria pela URL e conferem o vínculo do usuário logado a **cada requisição**
+(remover alguém da equipe vale na hora). Quem não participa recebe 404, igual a um slug inexistente.
+
+| Papel | Ler o cardápio | Criar, renomear, excluir e reordenar |
+| --- | --- | --- |
+| `owner` | sim | sim |
+| `admin` | sim | sim |
+| `staff` | sim | não (403) |
+
+Para proteger uma rota nova: `access: Member` (qualquer participante) ou `access: Manager` (owner/admin); para outro conjunto de papéis, `require_role(...)`.
+
+### Categorias — `/admin/{slug}/categories`
+
+| Método e rota | O que faz |
+| --- | --- |
+| `GET` | lista, ordenada por posição |
+| `POST` `{"name": "..."}` | cria no fim da lista (409 se o nome já existe, sem diferenciar maiúsculas) |
+| `PATCH /{id}` `{"name": "..."}` | renomeia |
+| `DELETE /{id}` | exclui (204) |
+| `PUT /order` `{"ids": [...]}` | define a ordem; precisa conter **todas** as categorias, sem repetição |
+
+Nomes: de 1 a 60 caracteres, sem espaços nas pontas (regra também no banco). A ordem aparece igual no cardápio público.

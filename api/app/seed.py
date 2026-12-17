@@ -39,7 +39,7 @@ async def main() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO categories (name, position) VALUES (:n, :p) "
-                        "ON CONFLICT (tenant_id, name) DO NOTHING"
+                        "ON CONFLICT (tenant_id, lower(name)) DO NOTHING"
                     ),
                     {"n": category, "p": position},
                 )

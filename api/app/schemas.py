@@ -62,3 +62,19 @@ class RegisterOut(UserOut):
 
 class MeOut(UserOut):
     memberships: list[MembershipOut]
+
+
+class CategoryCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=60)
+
+
+class CategoryUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=60)
+
+
+class CategoryOrderIn(BaseModel):
+    ids: list[uuid.UUID]  # todas as categorias da cafeteria, na ordem desejada

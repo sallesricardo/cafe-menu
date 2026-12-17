@@ -36,3 +36,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# migrations nascem de um template do Alembic, que importa `sa` mesmo quando não é usado
+"migrations/**" = ["F401"]
