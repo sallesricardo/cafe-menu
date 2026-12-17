@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 from argon2 import PasswordHasher
+from helpers import PASSWORD, cookie, login_token, owner_sql, register
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
@@ -11,8 +12,6 @@ from sqlalchemy.pool import NullPool
 from app import security
 from app.config import settings
 from app.security import ALGORITHM, create_access_token
-
-PASSWORD = "senha-forte-123"
 
 
 def new_email(tag: str = "a") -> str:
@@ -31,29 +30,6 @@ async def clean_users():
     await _delete_test_users()
     yield
     await _delete_test_users()
-
-
-async def owner_sql(sql: str, **params):
-    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
-    async with engine.begin() as conn:
-        result = await conn.execute(text(sql), params)
-        rows = result.all() if result.returns_rows else None
-    await engine.dispose()
-    return rows
-
-
-async def register(client, email: str, password: str = PASSWORD, **extra):
-    return await client.post("/auth/register", json={"email": email, "password": password, **extra})
-
-
-async def login_token(client, email: str, password: str = PASSWORD) -> str:
-    r = await client.post("/auth/login", json={"email": email, "password": password})
-    assert r.status_code == 200, r.text
-    return r.cookies["access_token"]
-
-
-def cookie(token: str) -> dict[str, str]:
-    return {"Cookie": f"access_token={token}"}
 
 
 # ------------------------------------------------------------------ cadastro

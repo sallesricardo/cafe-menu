@@ -52,13 +52,18 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 
 ## Semana 2 — Auth e API do cardápio
 
-- [ ] **Dia 6 (seg):** registro e login com JWT em cookie httpOnly (senhas em argon2)
-  - [ ] `alembic upgrade head` aplica a `0003` (policies de `memberships`) e `alembic check` sem diferenças
-  - [ ] `pytest` passa (inclui `test_auth.py` e `test_memberships_rls.py`)
-  - [ ] No `/docs`: registrar, fazer login e chamar `GET /auth/me` (o cookie vai junto automaticamente)
-  - [ ] Definir `JWT_SECRET` no seu `.env` (copie de `.env.example`)
-  - [ ] Commit com a migration `0003` e o ADR-002
+- [x] **Dia 6 (seg):** registro e login com JWT em cookie httpOnly (senhas em argon2)
+  - [x] `alembic upgrade head` aplica a `0003` (policies de `memberships`) e `alembic check` sem diferenças
+  - [x] `pytest` passa (inclui `test_auth.py` e `test_memberships_rls.py`)
+  - [x] No `/docs`: registrar, fazer login e chamar `GET /auth/me` (o cookie vai junto automaticamente)
+  - [x] Definir `JWT_SECRET` no seu `.env` (copie de `.env.example`)
+  - [x] Commit com a migration `0003` e o ADR-002
 - [ ] **Dia 7 (ter):** criar tenant no cadastro, com o usuário como dono
+  - [ ] `pytest` passa (inclui `test_tenant_creation.py`)
+  - [ ] No `/docs`: `POST /auth/register` com `cafe_name`, login e `GET /auth/me` mostrando a cafeteria como `owner`
+  - [ ] `POST /tenants` cria uma segunda cafeteria; slug `admin` dá 422
+  - [ ] Adicionar `MAX_OWNED_TENANTS` ao seu `.env` (copie de `.env.example`)
+  - [ ] Commit com `app/services/tenants.py`
 - [ ] **Dia 8 (qua):** CRUD de categorias, com ordenação
 - [ ] **Dia 9 (qui):** CRUD de itens e opções
 - [ ] **Dia 10 (sex):** testes de API, paginação e erros padronizados

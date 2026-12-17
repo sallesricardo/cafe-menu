@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-only-insecure-secret-change-me-0123456789"
     access_token_minutes: int = 480
     cookie_secure: bool = False  # true em produção (HTTPS)
+    max_owned_tenants: int = (
+        3  # cafeterias que um mesmo usuário pode criar (evita acúmulo de slugs)
+    )
 
     @model_validator(mode="after")
     def _check_production_security(self) -> "Settings":

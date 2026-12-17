@@ -78,11 +78,19 @@ Cookie `access_token` (JWT, httpOnly) emitido no login; senhas em argon2id. Deta
 
 | Rota | O que faz |
 | --- | --- |
-| `POST /auth/register` | cria o usuário (`email`, `password` com 8+ caracteres, `full_name` opcional) |
+| `POST /auth/register` | cria o usuário (`email`, `password` com 8+ caracteres, `full_name` opcional); com `cafe_name` (e `cafe_slug` opcional) cria também a primeira cafeteria, na mesma transação |
 | `POST /auth/login` | valida a senha e define o cookie |
 | `POST /auth/logout` | remove o cookie |
 | `GET /auth/me` | usuário atual e as cafeterias de que participa |
+| `POST /tenants` | (logado) cria uma cafeteria; o usuário vira dono |
 
 Variáveis: `ENVIRONMENT`, `JWT_SECRET`, `ACCESS_TOKEN_MINUTES`, `COOKIE_SECURE` (ver `.env.example`).
 Em `ENVIRONMENT=prod` a API não sobe com o segredo padrão. Gere um com
 `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+### Cafeterias (`app/services/tenants.py`)
+
+- O endereço (slug) é gerado do nome (`Café São João` → `cafe-sao-joao`; em caso de colisão, `-2`, `-3`...) ou informado pelo usuário (409 se já existir). Segue o mesmo formato exigido pelo banco: minúsculas, números e hífens, de 3 a 63 caracteres (cabe em um subdomínio).
+- Endereços reservados (`admin`, `api`, `auth`, `www`...) são recusados, para não colidir com rotas e subdomínios do sistema.
+- Cada usuário pode ser dono de até `MAX_OWNED_TENANTS` cafeterias (padrão 3).
+- A criação é uma única transação: tenant, contexto de tenant e vínculo de dono. Se algo falhar no cadastro com cafeteria, o usuário também não é criado.

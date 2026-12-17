@@ -9,7 +9,7 @@ from app.auth import COOKIE_NAME, CurrentUser
 from app.config import settings
 from app.db import get_session
 from app.models import Membership, Tenant, User
-from app.schemas import LoginIn, MembershipOut, MeOut, RegisterIn, UserOut
+from app.schemas import LoginIn, MembershipOut, MeOut, RegisterIn, RegisterOut, UserOut
 from app.security import (
     DUMMY_HASH,
     create_access_token,
@@ -17,6 +17,8 @@ from app.security import (
     needs_rehash,
     verify_password,
 )
+from app.services.tenants import create_tenant
+from app.tenancy import bind_user
 
 router = APIRouter(prefix="/auth", tags=["autenticação"])
 
@@ -29,7 +31,7 @@ def _normalize(email: str) -> str:
     return email.strip().lower()
 
 
-@router.post("/register", response_model=UserOut, status_code=201)
+@router.post("/register", response_model=RegisterOut, status_code=201)
 async def register(body: RegisterIn, session: Session):
     email = _normalize(body.email)
     taken = await session.scalar(select(User.id).where(func.lower(User.email) == email))
@@ -46,7 +48,18 @@ async def register(body: RegisterIn, session: Session):
         await session.flush()
     except IntegrityError:  # duas inscrições simultâneas com o mesmo e-mail
         raise HTTPException(status_code=409, detail="E-mail já cadastrado") from None
-    return user
+
+    tenant_out = None
+    if body.cafe_name:
+        # mesma transação: se a cafeteria falhar (slug em uso, reservado...), o usuário também não é criado
+        await bind_user(session, user.id)
+        tenant, membership = await create_tenant(
+            session, user_id=user.id, name=body.cafe_name.strip(), slug=body.cafe_slug
+        )
+        tenant_out = MembershipOut(
+            tenant_id=tenant.id, slug=tenant.slug, name=tenant.name, role=membership.role
+        )
+    return RegisterOut(id=user.id, email=user.email, full_name=user.full_name, tenant=tenant_out)
 
 
 @router.post("/login", response_model=UserOut)
