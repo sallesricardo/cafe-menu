@@ -3,9 +3,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.routers import public
+from app.routers import auth, public
 
 app = FastAPI(title="Cafe Menu API", version="0.1.0")
+app.include_router(auth.router)
 app.include_router(public.router)
 
 

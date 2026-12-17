@@ -29,8 +29,9 @@ Um único banco e um único schema, com uma coluna `tenant_id` nas tabelas que p
      `SELECT/INSERT/UPDATE/DELETE`. Superusuários e papéis com `BYPASSRLS` ignoram o RLS; o `FORCE`
      cobre o caso do dono da tabela.
 4. **Tabelas globais.** `tenants` e `users` não têm RLS: o login e a busca do tenant pelo slug
-   acontecem antes de existir um contexto. A tabela `memberships` tem `tenant_id`, mas ficou fora
-   por enquanto (a policy dela depende do login, previsto para o Dia 6).
+   acontecem antes de existir um contexto. `memberships` tem RLS própria: lê-se o que é do usuário
+   (`app.user_id`) ou do tenant atual; escreve-se só com contexto de tenant, para que ninguém
+   consiga se tornar membro, ou promover o próprio papel, sem passar pela API (ver ADR-002).
 5. **Sem `WHERE tenant_id = ...` no código.** Quem filtra é o banco. Repetir o filtro na aplicação
    esconderia a falta de RLS em vez de revelá-la.
 
@@ -61,8 +62,9 @@ Um único banco e um único schema, com uma coluna `tenant_id` nas tabelas que p
 - **Existência de ids.** Inserir uma linha com o `id` de outra linha de outro tenant falha por chave
   duplicada, o que revela que aquele id existe. Os ids são UUIDs aleatórios e a API não deve aceitar
   ids vindos do cliente na criação.
-- **`tenants` é legível pelo papel da API** (o cardápio público precisa do slug). A tabela não deve
-  receber colunas sensíveis sem revisão.
+- **`tenants` e `users` são legíveis pelo papel da API** (o cardápio público precisa do slug; o login
+  busca por e-mail). `tenants` não deve receber colunas sensíveis sem revisão, e `password_hash` só
+  pode ser selecionado no código de autenticação.
 - **Operações entre tenants** (métricas globais, backoffice) vão exigir um caminho próprio com outro
   papel; não existem hoje.
 - **Desempenho** não foi medido. Os índices das tabelas de tenant devem começar por `tenant_id`, e a
@@ -73,4 +75,5 @@ Um único banco e um único schema, com uma coluna `tenant_id` nas tabelas que p
 
 - `tests/test_rls.py`: RLS básico e a verificação de cobertura (toda tabela com `tenant_id` tem RLS forçada e policy).
 - `tests/test_isolation.py`: JOIN, subselect, acesso por id, conflito de chave, e o que o papel da API **não** pode fazer (`TRUNCATE`, desligar o RLS, remover a policy, assumir o papel do dono).
+- `tests/test_memberships_rls.py`: leitura por usuário e por tenant, e a impossibilidade de entrar em um tenant ou mudar o próprio papel só com contexto de usuário.
 - `tests/test_tenant_context.py`: contexto por requisição, concorrência em um pool pequeno e rollback em caso de erro.

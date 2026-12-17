@@ -16,6 +16,8 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [x] Variáveis `DB_*` no `.env`, lidas pelo docker compose e pela API
 - [x] `DB_USER` roda as migrations (superusuário em dev, dono do schema em produção)
 - [x] A API conecta como `DB_CAFE_USER` (sem `SUPERUSER` e sem `BYPASSRLS`)
+- [x] Auth: o JWT identifica só o usuário; o tenant ativo vem da URL e é validado pelos vínculos (`memberships`)
+- [ ] Antes do deploy: limite de tentativas de login (rate limit) e revisão de CORS/CSRF
 - [ ] Provisionamento de produção: criar o papel da API e os privilégios padrões (reaproveitar `db/roles.sql`)
 
 ---
@@ -42,15 +44,20 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] `GET /t/cafe-central/categories` e `/t/padaria-sol/categories` devolvem listas diferentes; slug inexistente dá 404
   - [x] `pytest` passa (inclui `tests/test_tenant_context.py` com 60 requisições concorrentes)
   - [x] Commit com `app/tenancy.py`
-- [ ] **Dia 5 (sex):** testes de isolamento (tenant A não lê, não escreve e não atualiza dados do B, usando a conexão do papel da API) e ADR-001
-  - [ ] `pytest` passa (inclui `tests/test_isolation.py`)
-  - [ ] Ler o ADR-001 em `docs/adr/` e conferir se reflete o que foi construído
-  - [ ] Commit da Semana 1 e tag `semana-1`
+- [x] **Dia 5 (sex):** testes de isolamento (tenant A não lê, não escreve e não atualiza dados do B, usando a conexão do papel da API) e ADR-001
+  - [x] `pytest` passa (inclui `tests/test_isolation.py`)
+  - [x] Ler o ADR-001 em `docs/adr/` e conferir se reflete o que foi construído
+  - [x] Commit da Semana 1 e tag `semana-1`
   - [ ] (opcional) banco `cafe_test` separado para os testes
 
 ## Semana 2 — Auth e API do cardápio
 
 - [ ] **Dia 6 (seg):** registro e login com JWT em cookie httpOnly (senhas em argon2)
+  - [ ] `alembic upgrade head` aplica a `0003` (policies de `memberships`) e `alembic check` sem diferenças
+  - [ ] `pytest` passa (inclui `test_auth.py` e `test_memberships_rls.py`)
+  - [ ] No `/docs`: registrar, fazer login e chamar `GET /auth/me` (o cookie vai junto automaticamente)
+  - [ ] Definir `JWT_SECRET` no seu `.env` (copie de `.env.example`)
+  - [ ] Commit com a migration `0003` e o ADR-002
 - [ ] **Dia 7 (ter):** criar tenant no cadastro, com o usuário como dono
 - [ ] **Dia 8 (qua):** CRUD de categorias, com ordenação
 - [ ] **Dia 9 (qui):** CRUD de itens e opções

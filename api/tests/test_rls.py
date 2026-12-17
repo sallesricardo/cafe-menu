@@ -9,9 +9,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-# Tabelas com tenant_id que ainda NÃO têm RLS por decisão adiada (policy depende do
-# login, Dia 6). Ao tratar, remova da lista: o teste passa a exigir RLS nelas também.
-RLS_EXEMPT = {"memberships"}
+# Tabelas com tenant_id que podem ficar sem RLS (nenhuma). Se precisar de uma exceção, liste aqui
+# e explique o motivo no ADR-001.
+RLS_EXEMPT: set[str] = set()
 
 
 async def test_api_role_does_not_bypass_rls(api_conn: AsyncConnection):

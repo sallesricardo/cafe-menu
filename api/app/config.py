@@ -1,3 +1,4 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -14,6 +15,20 @@ class Settings(BaseSettings):
     db_pass: str = "postgres"
     db_cafe_user: str = "cafe_app"
     db_cafe_pass: str = "app_dev"
+
+    environment: str = "dev"  # "prod" liga as verificações de segurança abaixo
+    jwt_secret: str = "dev-only-insecure-secret-change-me-0123456789"
+    access_token_minutes: int = 480
+    cookie_secure: bool = False  # true em produção (HTTPS)
+
+    @model_validator(mode="after")
+    def _check_production_security(self) -> "Settings":
+        if self.environment == "prod":
+            if self.jwt_secret.startswith("dev-only") or len(self.jwt_secret) < 32:
+                raise ValueError("JWT_SECRET precisa ser definido (32+ caracteres) em produção")
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE precisa ser true em produção")
+        return self
 
     def _url(self, user: str, password: str) -> URL:
         # URL.create escapa caracteres especiais da senha (@, :, /, ...)

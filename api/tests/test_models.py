@@ -1,7 +1,7 @@
 import uuid
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +24,13 @@ async def make_tenant(session: AsyncSession, slug: str | None = None) -> Tenant:
     return tenant
 
 
+async def as_tenant(session: AsyncSession, tenant: Tenant) -> None:
+    # memberships tem RLS forçada: vale também para o dono do schema quando ele não é superusuário
+    await session.execute(
+        text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant.id)}
+    )
+
+
 async def make_user(session: AsyncSession, email: str | None = None) -> User:
     user = User(email=email or unique_email(), full_name="Ana")
     session.add(user)
@@ -34,6 +41,7 @@ async def make_user(session: AsyncSession, email: str | None = None) -> User:
 async def test_defaults_are_filled_by_the_database(session: AsyncSession):
     tenant = await make_tenant(session)
     user = await make_user(session)
+    await as_tenant(session, tenant)
     membership = Membership(tenant_id=tenant.id, user_id=user.id)
     session.add(membership)
     await session.flush()
@@ -74,6 +82,7 @@ async def test_email_is_unique_ignoring_case(session: AsyncSession):
 
 async def test_membership_is_unique_per_tenant_and_user(session: AsyncSession):
     tenant, user = await make_tenant(session), await make_user(session)
+    await as_tenant(session, tenant)
     session.add(Membership(tenant_id=tenant.id, user_id=user.id, role=Role.OWNER))
     await session.flush()
     session.add(Membership(tenant_id=tenant.id, user_id=user.id, role=Role.ADMIN))
@@ -83,6 +92,7 @@ async def test_membership_is_unique_per_tenant_and_user(session: AsyncSession):
 
 async def test_invalid_role_is_rejected(session: AsyncSession):
     tenant, user = await make_tenant(session), await make_user(session)
+    await as_tenant(session, tenant)
     session.add(Membership(tenant_id=tenant.id, user_id=user.id, role="chefe"))
     with pytest.raises(IntegrityError):
         await session.flush()
@@ -90,6 +100,7 @@ async def test_invalid_role_is_rejected(session: AsyncSession):
 
 async def test_deleting_a_tenant_removes_its_memberships(session: AsyncSession):
     tenant, user = await make_tenant(session), await make_user(session)
+    await as_tenant(session, tenant)
     session.add(Membership(tenant_id=tenant.id, user_id=user.id, role=Role.OWNER))
     await session.flush()
 

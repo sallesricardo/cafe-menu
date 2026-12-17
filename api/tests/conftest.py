@@ -2,6 +2,7 @@ import uuid
 from collections.abc import AsyncIterator
 
 import pytest
+from argon2 import PasswordHasher
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
+from app import security
 from app.config import settings
 from app.db import get_sessionmaker
 from app.main import app
@@ -116,3 +118,11 @@ async def api_conn(tenants) -> AsyncIterator[AsyncConnection]:
         yield conn
         await conn.rollback()
     await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """argon2 com custo mínimo nos testes (o padrão de produção levaria ~100 ms por hash)."""
+    monkeypatch.setattr(
+        security, "_hasher", PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
+    )

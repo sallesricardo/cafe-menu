@@ -66,8 +66,23 @@ op.execute("""
 - Os endpoints **não** fazem `commit`: a dependência faz ao fim da requisição (e rollback em caso de erro).
 - Se um endpoint chamar `session.commit()` no meio, o contexto é reaplicado na transação seguinte (listener `after_begin`).
 - Nos modelos e consultas não existe `WHERE tenant_id = ...`: quem filtra é o RLS. Não adicione.
-- No Dia 6, o tenant das rotas do painel passa a vir do JWT (nova dependência no mesmo molde).
+- O token (Dia 6) identifica só o usuário. Nas rotas do painel o tenant virá da URL e será validado pelos vínculos do usuário (Dia 7/8).
 
 ## Decisões de arquitetura
 
 - [ADR-001: Isolamento multi-tenant com RLS](docs/adr/0001-isolamento-multitenant-com-rls.md)
+
+## Autenticação
+
+Cookie `access_token` (JWT, httpOnly) emitido no login; senhas em argon2id. Detalhes e limites no [ADR-002](docs/adr/0002-autenticacao-jwt-em-cookie-httponly.md).
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /auth/register` | cria o usuário (`email`, `password` com 8+ caracteres, `full_name` opcional) |
+| `POST /auth/login` | valida a senha e define o cookie |
+| `POST /auth/logout` | remove o cookie |
+| `GET /auth/me` | usuário atual e as cafeterias de que participa |
+
+Variáveis: `ENVIRONMENT`, `JWT_SECRET`, `ACCESS_TOKEN_MINUTES`, `COOKIE_SECURE` (ver `.env.example`).
+Em `ENVIRONMENT=prod` a API não sobe com o segredo padrão. Gere um com
+`python -c "import secrets; print(secrets.token_urlsafe(48))"`.

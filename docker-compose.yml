@@ -2,12 +2,16 @@ services:
   db:
     image: postgres:${DB_VERSION:-18}
     environment:
+      ENVIRONMENT: ${ENVIRONMENT:-dev}
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASS:-postgres}
       POSTGRES_DB: ${DB_DATA:-cafe}
       # lidas por db/init/01-roles.sh
       CAFE_APP_USER: ${DB_CAFE_USER:-cafe_app}
       CAFE_APP_PASS: ${DB_CAFE_PASS:-app_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-0123456789}
+      ACCESS_TOKEN_MINUTES: 480
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
