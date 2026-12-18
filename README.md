@@ -140,3 +140,67 @@ Leitura: qualquer participante. Escrita: `owner` e `admin`.
 - **Nomes:** únicos por categoria (itens) e por item e tipo (opções), sem diferenciar maiúsculas; conflito dá 409.
 - **Excluir categoria:** com itens dentro, retorna 409 (mova ou exclua os itens antes).
 - **Integridade no banco:** chaves estrangeiras compostas `(tenant_id, ...)` impedem que um item aponte para a categoria de outra cafeteria, mesmo por SQL direto. A checagem de FK ignora o RLS, por isso isso é necessário.
+
+## Erros, paginação e rastreio
+
+### Formato de erro
+
+Todo erro da API tem o mesmo formato, e o frontend decide o que mostrar pelo `code` (estável), não pelo texto:
+
+```json
+{"error": {"code": "slug_taken", "message": "Esse endereço já está em uso", "request_id": "3f2a9c..."}}
+```
+
+Erros de validação (422) trazem também `fields`, que aponta onde está o problema (`body.email`, `query.limit`, `path.item_id`) **sem repetir o valor enviado**, que poderia ser uma senha:
+
+```json
+{"error": {"code": "validation_error", "message": "Dados inválidos", "request_id": "...",
+           "fields": [{"field": "body.password", "code": "string_too_short", "message": "..."}]}}
+```
+
+Erros inesperados viram um `500 internal_error` genérico; o detalhe vai só para o log, junto com o `request_id`.
+
+| Status | `code` | Quando |
+| --- | --- | --- |
+| 401 | `unauthenticated` | sem login, token inválido ou expirado, usuário desativado |
+| 401 | `invalid_credentials` | e-mail ou senha incorretos (igual para e-mail inexistente) |
+| 403 | `forbidden` | o papel do usuário não permite a ação |
+| 403 | `tenant_limit_reached` | limite de cafeterias por conta |
+| 404 | `cafe_not_found` | slug inexistente **ou** usuário sem vínculo com a cafeteria |
+| 404 | `category_not_found`, `item_not_found`, `option_not_found` | id inexistente (ou de outra cafeteria) |
+| 404 | `not_found` | rota inexistente |
+| 405 | `method_not_allowed` | método HTTP não suportado na rota |
+| 409 | `email_taken` | e-mail já cadastrado |
+| 409 | `slug_taken` | endereço informado já está em uso |
+| 409 | `slug_unavailable` | não foi possível gerar um endereço a partir do nome; informe um |
+| 409 | `category_name_taken`, `item_name_taken`, `option_name_taken` | nome repetido no mesmo contexto |
+| 409 | `category_not_empty` | categoria ainda tem itens |
+| 409 | `option_limit_reached` | limite de opções por item |
+| 422 | `validation_error` | corpo, query ou caminho inválidos (veja `fields`) |
+| 422 | `slug_reserved` | endereço reservado pelo sistema |
+| 422 | `invalid_order` | a lista de reordenação não tem exatamente todos os ids |
+| 500 | `internal_error` | erro inesperado |
+
+Um teste (`test_every_error_code_is_documented_in_the_readme`) falha se um código novo não estiver nesta tabela.
+Para levantar um erro esperado no código: `raise AppError(status, "codigo_em_snake_case", "Mensagem em português")`.
+
+### Rastreio (`X-Request-ID`)
+
+Toda resposta traz o cabeçalho `X-Request-ID`, repetido no corpo dos erros e nos logs de erros inesperados. O cliente pode enviar o próprio id
+(8 a 64 caracteres: letras, números, `.`, `_`, `-`); valores fora disso são trocados por um id gerado.
+
+### Paginação
+
+Listagens que podem crescer (hoje, os itens do painel) são paginadas por `limit` (1 a 100, padrão 50) e `offset` (0 a 100000):
+
+```json
+{"data": [...], "total": 123, "limit": 50, "offset": 0}
+```
+
+`total` considera os mesmos filtros, não só a página. A ordenação termina em um desempate único (o id), para as páginas não repetirem nem perderem itens.
+Listas pequenas por natureza (categorias, opções de um item) não são paginadas.
+
+### Qualidade
+
+- `cd api && pytest --cov` mede a cobertura (o `pyproject.toml` já configura o coverage para o código assíncrono em greenlets).
+- `tests/test_route_guard.py` percorre o OpenAPI e exige 401 sem login em **toda** rota que não esteja na lista de rotas públicas: rota nova nasce protegida.

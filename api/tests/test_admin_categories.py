@@ -8,7 +8,7 @@ import asyncio
 import uuid
 
 import pytest
-from helpers import ALFA, BETA, owner_sql, remove_membership  # noqa: F401
+from helpers import ALFA, BETA, error_signature, owner_sql, remove_membership  # noqa: F401
 
 
 def url(slug: str = ALFA, suffix: str = "") -> str:
@@ -48,8 +48,11 @@ async def test_every_route_requires_login(client, team, method, suffix, body):
 async def test_non_members_and_unknown_slugs_get_the_same_404(client, team):
     outsider = await client.get(url(), headers=team["outsider"])
     unknown = await client.get(url("cat-test-nao-existe"), headers=team["outsider"])
-    assert outsider.status_code == unknown.status_code == 404
-    assert outsider.json() == unknown.json()
+    assert (
+        error_signature(outsider)
+        == error_signature(unknown)
+        == (404, "cafe_not_found", "Cafeteria não encontrada")
+    )
 
 
 @pytest.mark.parametrize("method", ["post", "patch", "delete", "put"])

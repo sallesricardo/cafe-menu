@@ -14,11 +14,12 @@ O vínculo é lido a cada requisição, então remover alguém da equipe vale na
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentUser
+from app.errors import AppError
 from app.models import Membership, Role, Tenant, User
 from app.tenancy import bind_tenant
 
@@ -41,7 +42,7 @@ async def tenant_member(slug: str, auth: CurrentUser) -> TenantAccess:
             )
         )
     if tenant is None or role is None:
-        raise HTTPException(status_code=404, detail="Cafeteria não encontrada")
+        raise AppError(404, "cafe_not_found", "Cafeteria não encontrada")
 
     await bind_tenant(auth.session, tenant.id)
     return TenantAccess(session=auth.session, user=auth.user, tenant=tenant, role=Role(role))
@@ -52,7 +53,7 @@ def require_role(*allowed: Role):
         access: Annotated[TenantAccess, Depends(tenant_member)],
     ) -> TenantAccess:
         if access.role not in allowed:
-            raise HTTPException(status_code=403, detail="Sem permissão para esta ação")
+            raise AppError(403, "forbidden", "Sem permissão para esta ação")
         return access
 
     return dependency

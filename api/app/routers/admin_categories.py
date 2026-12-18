@@ -1,10 +1,11 @@
 import uuid
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.access import Manager, Member
+from app.errors import AppError
 from app.models import Category
 from app.schemas import CategoryCreate, CategoryOrderIn, CategoryOut, CategoryUpdate
 
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/admin/{slug}/categories", tags=["painel: categorias"
 async def _get_or_404(session, category_id: uuid.UUID) -> Category:
     category = await session.get(Category, category_id)
     if category is None:
-        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+        raise AppError(404, "category_not_found", "Categoria não encontrada")
     return category
 
 
@@ -40,8 +41,8 @@ async def create_category(body: CategoryCreate, access: Manager):
     try:
         await access.session.flush()
     except IntegrityError:
-        raise HTTPException(
-            status_code=409, detail="Já existe uma categoria com esse nome"
+        raise AppError(
+            409, "category_name_taken", "Já existe uma categoria com esse nome"
         ) from None
     return category
 
@@ -53,9 +54,10 @@ async def reorder_categories(body: CategoryOrderIn, access: Manager):
     rows = await access.session.scalars(select(Category).with_for_update())
     by_id = {c.id: c for c in rows}
     if len(body.ids) != len(set(body.ids)) or set(body.ids) != set(by_id):
-        raise HTTPException(
-            status_code=422,
-            detail="A lista deve conter exatamente todas as categorias da cafeteria, sem repetição",
+        raise AppError(
+            422,
+            "invalid_order",
+            "A lista deve conter exatamente todas as categorias da cafeteria, sem repetição",
         )
     for position, category_id in enumerate(body.ids):
         by_id[category_id].position = position
@@ -70,8 +72,8 @@ async def rename_category(category_id: uuid.UUID, body: CategoryUpdate, access: 
     try:
         await access.session.flush()
     except IntegrityError:
-        raise HTTPException(
-            status_code=409, detail="Já existe uma categoria com esse nome"
+        raise AppError(
+            409, "category_name_taken", "Já existe uma categoria com esse nome"
         ) from None
     return category
 
@@ -83,8 +85,7 @@ async def delete_category(category_id: uuid.UUID, access: Manager):
     try:
         await access.session.flush()
     except IntegrityError:  # a FK composta de items impede apagar categoria que ainda tem itens
-        raise HTTPException(
-            status_code=409,
-            detail="A categoria ainda tem itens: mova ou exclua os itens antes",
+        raise AppError(
+            409, "category_not_empty", "A categoria ainda tem itens: mova ou exclua os itens antes"
         ) from None
     return Response(status_code=204)

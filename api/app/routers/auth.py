@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import COOKIE_NAME, CurrentUser
 from app.config import settings
 from app.db import get_session
+from app.errors import AppError
 from app.models import Membership, Tenant, User
 from app.schemas import LoginIn, MembershipOut, MeOut, RegisterIn, RegisterOut, UserOut
 from app.security import (
@@ -36,7 +37,7 @@ async def register(body: RegisterIn, session: Session):
     email = _normalize(body.email)
     taken = await session.scalar(select(User.id).where(func.lower(User.email) == email))
     if taken is not None:
-        raise HTTPException(status_code=409, detail="E-mail já cadastrado")
+        raise AppError(409, "email_taken", "E-mail já cadastrado")
 
     user = User(
         email=email,
@@ -47,7 +48,7 @@ async def register(body: RegisterIn, session: Session):
     try:
         await session.flush()
     except IntegrityError:  # duas inscrições simultâneas com o mesmo e-mail
-        raise HTTPException(status_code=409, detail="E-mail já cadastrado") from None
+        raise AppError(409, "email_taken", "E-mail já cadastrado") from None
 
     tenant_out = None
     if body.cafe_name:
@@ -73,7 +74,7 @@ async def login(body: LoginIn, response: Response, session: Session):
     stored = user.password_hash if user and user.password_hash else DUMMY_HASH
     password_ok = await verify_password(stored, body.password)
     if not (user and user.is_active and user.password_hash and password_ok):
-        raise HTTPException(status_code=401, detail="E-mail ou senha inválidos")
+        raise AppError(401, "invalid_credentials", "E-mail ou senha inválidos")
 
     if needs_rehash(user.password_hash):  # parâmetros do argon2 mudaram desde o cadastro
         user.password_hash = await hash_password(body.password)

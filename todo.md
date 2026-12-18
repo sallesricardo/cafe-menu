@@ -18,7 +18,8 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [x] A API conecta como `DB_CAFE_USER` (sem `SUPERUSER` e sem `BYPASSRLS`)
 - [x] Auth: o JWT identifica só o usuário; o tenant ativo vem da URL e é validado pelos vínculos (`memberships`)
 - [x] Excluir categoria com itens: o banco recusa (FK composta) e a API responde 409
-- [ ] Antes do deploy: limite de tentativas de login (rate limit) e revisão de CORS/CSRF
+- [ ] Dia 11: configurar CORS com credenciais (o Next.js em outra origem chama a API com cookie) e revisar o CSRF
+- [ ] Antes do deploy: limite de tentativas de login (rate limit)
 - [ ] Provisionamento de produção: criar o papel da API e os privilégios padrões (reaproveitar `db/roles.sql`)
 
 ---
@@ -71,13 +72,18 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] No `/docs` (logado): criar 3 categorias, reordenar com `PUT /admin/{slug}/categories/order` e conferir em `GET /t/{slug}/categories`
   - [x] Conferir: um usuário sem vínculo recebe 404 e a equipe (`staff`) recebe 403 ao escrever
   - [x] Commit com `app/access.py` e a migration `0004`
-- [ ] **Dia 9 (qui):** CRUD de itens e opções
-  - [ ] `alembic upgrade head` aplica a `0005` e `alembic check` não acusa diferenças
-  - [ ] `pytest` passa (inclui `test_admin_items.py`)
-  - [ ] No `/docs` (logado): criar um item, adicionar um tamanho e um adicional, ver o item com as opções e tentar excluir a categoria (409)
-  - [ ] Conferir um preço inválido (`12.5`) dando 422
-  - [ ] Commit com a migration `0005` e `app/routers/admin_items.py`
+- [x] **Dia 9 (qui):** CRUD de itens e opções
+  - [x] `alembic upgrade head` aplica a `0005` e `alembic check` não acusa diferenças
+  - [x] `pytest` passa (inclui `test_admin_items.py`)
+  - [x] No `/docs` (logado): criar um item, adicionar um tamanho e um adicional, ver o item com as opções e tentar excluir a categoria (409)
+  - [x] Conferir um preço inválido (`12.5`) dando 422
+  - [x] Commit com a migration `0005` e `app/routers/admin_items.py`
 - [ ] **Dia 10 (sex):** testes de API, paginação e erros padronizados
+  - [ ] `pytest --cov` passa e a cobertura de `app/` fica em ~99%
+  - [ ] No `/docs`: provocar um 401, um 409 e um 422 e conferir o formato `{"error": {"code", "message", "request_id"}}`
+  - [ ] `GET /admin/{slug}/items?limit=2&offset=2` devolve `data`, `total`, `limit`, `offset`
+  - [ ] Ler a tabela de códigos de erro do README (o frontend da Semana 3 vai depender dela)
+  - [ ] Commit da Semana 2 e tag `semana-2`
 
 ## Semana 3 — Painel admin (Next.js 16)
 

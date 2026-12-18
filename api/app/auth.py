@@ -4,10 +4,11 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db import get_sessionmaker
+from app.errors import AppError
 from app.models import User
 from app.security import decode_access_token
 from app.tenancy import bind_user
@@ -28,12 +29,12 @@ async def auth_context(
     token = request.cookies.get(COOKIE_NAME)
     user_id = decode_access_token(token) if token else None
     if user_id is None:
-        raise HTTPException(status_code=401, detail="Não autenticado")
+        raise AppError(401, "unauthenticated", "Não autenticado")
 
     async with sessionmaker() as session:
         user = await session.get(User, user_id)  # users é global (sem RLS)
         if user is None or not user.is_active:
-            raise HTTPException(status_code=401, detail="Não autenticado")
+            raise AppError(401, "unauthenticated", "Não autenticado")
         await bind_user(session, user.id)
         yield AuthContext(session=session, user=user)
         await session.commit()

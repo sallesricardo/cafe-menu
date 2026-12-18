@@ -196,8 +196,8 @@ async def test_list_orders_by_category_then_item_position_and_filters_by_categor
     in_cafe = await client.get(api(ALFA, f"/items?category_id={cafe['id']}"), headers=team["staff"])
 
     # Cafés (posição 0) vem antes de Doces (posição 1)
-    assert [i["id"] for i in everything.json()] == [b["id"], c["id"], a["id"]]
-    assert [i["id"] for i in in_cafe.json()] == [b["id"], c["id"]]
+    assert [i["id"] for i in everything.json()["data"]] == [b["id"], c["id"], a["id"]]
+    assert [i["id"] for i in in_cafe.json()["data"]] == [b["id"], c["id"]]
 
 
 async def test_get_one_item_with_options_sorted_sizes_first(client, team, cafe):
@@ -345,7 +345,7 @@ async def test_reorder_items_inside_a_category(client, team, cafe):
 
     assert [(i["name"], i["position"]) for i in r.json()] == [("C3", 0), ("B2", 1), ("A1", 2)]
     listed = await client.get(api(ALFA, f"/items?category_id={cafe['id']}"), headers=team["staff"])
-    assert [i["name"] for i in listed.json()] == ["C3", "B2", "A1"]
+    assert [i["name"] for i in listed.json()["data"]] == ["C3", "B2", "A1"]
 
 
 async def test_reorder_requires_all_items_of_that_category_only(client, team, cafe):
@@ -548,7 +548,7 @@ async def test_listing_never_includes_another_cafes_items(client, team, cafe):
     await new_item(client, team["owner"], cafe["id"], "Espresso")
 
     alfa = await client.get(api(ALFA, "/items"), headers=team["owner"])
-    assert [i["name"] for i in alfa.json()] == ["Espresso"]
+    assert [i["name"] for i in alfa.json()["data"]] == ["Espresso"]
 
 
 # ------------------------------------------------------------------ garantias do banco

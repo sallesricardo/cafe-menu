@@ -78,3 +78,16 @@ async def remove_membership(tenant_id: uuid.UUID, user_id: uuid.UUID) -> None:
 
 # Cafeterias dos testes do painel (criadas pela fixture `team`)
 ALFA, BETA = "cat-test-alfa", "cat-test-beta"
+
+
+def error_of(response) -> dict:
+    """Parte `error` do corpo de uma resposta de erro: {code, message, request_id, ...}."""
+    body = response.json()
+    assert list(body) == ["error"], body
+    return body["error"]
+
+
+def error_signature(response) -> tuple[int, str, str]:
+    """(status, code, message): o que não deve variar entre duas respostas equivalentes."""
+    err = error_of(response)
+    return response.status_code, err["code"], err["message"]

@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 from argon2 import PasswordHasher
-from helpers import PASSWORD, cookie, login_token, owner_sql, register
+from helpers import PASSWORD, cookie, error_signature, login_token, owner_sql, register
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
@@ -46,6 +46,14 @@ async def test_register_creates_user_with_argon2_hash(client):
     (row,) = await owner_sql("SELECT password_hash FROM users WHERE email = :e", e=email)
     assert row.password_hash.startswith("$argon2id$")
     assert PASSWORD not in row.password_hash
+
+
+async def test_simultaneous_registrations_with_the_same_email_yield_one_account(client):
+    import asyncio
+
+    email = new_email()
+    responses = await asyncio.gather(*(register(client, email) for _ in range(3)))
+    assert sorted(r.status_code for r in responses) == [201, 409, 409]
 
 
 async def test_register_duplicate_email_is_409_ignoring_case(client):
@@ -106,8 +114,8 @@ async def test_wrong_password_and_unknown_email_are_indistinguishable(client):
         "/auth/login", json={"email": new_email("ghost"), "password": "senha-errada-1"}
     )
 
-    assert wrong.status_code == unknown.status_code == 401
-    assert wrong.json() == unknown.json()
+    assert error_signature(wrong) == error_signature(unknown)
+    assert error_signature(wrong)[:2] == (401, "invalid_credentials")
     assert "set-cookie" not in wrong.headers and "set-cookie" not in unknown.headers
 
 

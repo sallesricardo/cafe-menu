@@ -9,12 +9,12 @@ import re
 import unicodedata
 import uuid
 
-from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.errors import AppError
 from app.models import Membership, Role, Tenant
 from app.tenancy import bind_tenant
 
@@ -56,7 +56,7 @@ async def create_tenant(
     a partir do nome, com sufixo numérico em caso de colisão.
     """
     if slug is not None and slug in RESERVED_SLUGS:
-        raise HTTPException(status_code=422, detail="Esse endereço é reservado")
+        raise AppError(422, "slug_reserved", "Esse endereço é reservado")
 
     # Com o contexto de usuário definido, o RLS só mostra os vínculos do próprio usuário.
     owned = await session.scalar(
@@ -65,9 +65,10 @@ async def create_tenant(
         .where(Membership.user_id == user_id, Membership.role == Role.OWNER)
     )
     if owned >= settings.max_owned_tenants:
-        raise HTTPException(
-            status_code=403,
-            detail=f"Limite de {settings.max_owned_tenants} cafeterias por conta atingido",
+        raise AppError(
+            403,
+            "tenant_limit_reached",
+            f"Limite de {settings.max_owned_tenants} cafeterias por conta atingido",
         )
 
     explicit = slug is not None
@@ -85,12 +86,11 @@ async def create_tenant(
         except IntegrityError:  # slug já usado (inclusive por uma requisição concorrente)
             tenant = None
     if tenant is None:
-        detail = (
-            "Esse endereço já está em uso"
-            if explicit
-            else "Não foi possível gerar um endereço único; informe um"
+        if explicit:
+            raise AppError(409, "slug_taken", "Esse endereço já está em uso")
+        raise AppError(
+            409, "slug_unavailable", "Não foi possível gerar um endereço único; informe um"
         )
-        raise HTTPException(status_code=409, detail=detail)
 
     await bind_tenant(session, tenant.id)  # sem isso o RLS recusaria o vínculo abaixo
     membership = Membership(tenant_id=tenant.id, user_id=user_id, role=Role.OWNER)

@@ -16,13 +16,14 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 from sqlalchemy import event, select, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Session, SessionTransaction
 
 from app.db import get_sessionmaker
+from app.errors import AppError
 from app.models import Tenant
 
 _SET_TENANT = text("SELECT set_config('app.tenant_id', :tenant_id, true)")
@@ -70,7 +71,7 @@ async def tenant_session_by_slug(
         # tenants é global (sem RLS), então a busca por slug funciona sem contexto
         tenant_id = await session.scalar(select(Tenant.id).where(Tenant.slug == slug.lower()))
         if tenant_id is None:
-            raise HTTPException(status_code=404, detail="Cafeteria não encontrada")
+            raise AppError(404, "cafe_not_found", "Cafeteria não encontrada")
         await bind_tenant(session, tenant_id)
         yield session
         await session.commit()

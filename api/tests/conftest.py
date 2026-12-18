@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from collections.abc import AsyncIterator
 
@@ -167,3 +168,61 @@ async def team(client):
         "admin_id": uuid.UUID(admin["id"]),
     }
     await _clean_panel_data()
+
+
+async def _noise(insert: bool) -> None:
+    engine = create_async_engine(settings.migrations_url, poolclass=NullPool)
+    async with engine.begin() as conn:
+        await conn.execute(text("DELETE FROM tenants WHERE slug LIKE 'zz-noise%'"))
+        await conn.execute(text("DELETE FROM users WHERE email LIKE 'zz-noise%'"))
+        if insert:
+            tenant = (
+                await conn.execute(
+                    text(
+                        "INSERT INTO tenants (slug, name) VALUES ('zz-noise-cafe', 'Ruido') RETURNING id"
+                    )
+                )
+            ).scalar_one()
+            user = (
+                await conn.execute(
+                    text("INSERT INTO users (email) VALUES ('zz-noise@example.com') RETURNING id")
+                )
+            ).scalar_one()
+            # com o contexto do tenant (o RLS forçado vale também para o dono, se não for superusuário)
+            await conn.execute(
+                text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant)}
+            )
+            await conn.execute(
+                text("INSERT INTO memberships (tenant_id, user_id, role) VALUES (:t, :u, 'owner')"),
+                {"t": tenant, "u": user},
+            )
+            category = (
+                await conn.execute(
+                    text("INSERT INTO categories (name) VALUES ('Ruido') RETURNING id")
+                )
+            ).scalar_one()
+            item = (
+                await conn.execute(
+                    text(
+                        "INSERT INTO items (category_id, name, price_cents) "
+                        "VALUES (:c, 'Item de ruido', 100) RETURNING id"
+                    ),
+                    {"c": category},
+                )
+            ).scalar_one()
+            await conn.execute(
+                text("INSERT INTO item_options (item_id, kind, name) VALUES (:i, 'size', 'Ruido')"),
+                {"i": item},
+            )
+    await engine.dispose()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def background_noise():
+    """Dados que já existem no banco durante TODOS os testes (cafeteria, usuário, vínculo, categoria,
+    item e opção). Na prática o banco de desenvolvimento nunca está vazio (seed, cadastros feitos à
+    mão no /docs): um teste que dependa de tabela vazia, ou que consulte sem filtrar pelos próprios
+    dados, passa a falhar sempre, em vez de só na máquina de quem já testou manualmente."""
+    asyncio.run(_noise(insert=True))
+    yield
+    asyncio.run(_noise(insert=False))

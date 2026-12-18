@@ -107,7 +107,9 @@ async def test_deleting_a_tenant_removes_its_memberships(session: AsyncSession):
     await session.delete(tenant)
     await session.flush()
 
-    assert (await session.scalars(select(Membership))).all() == []
+    # só as linhas deste tenant: o banco de desenvolvimento pode ter outras (cadastros feitos à mão)
+    remaining = await session.scalars(select(Membership).where(Membership.tenant_id == tenant.id))
+    assert remaining.all() == []
     assert (await session.get(User, user.id)) is not None  # o usuário continua existindo
 
 

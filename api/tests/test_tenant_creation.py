@@ -262,3 +262,23 @@ async def test_register_with_reserved_slug_creates_nothing(client):
 async def test_register_slug_without_name_is_422(client):
     r = await register(client, new_email(), cafe_slug="tenant-test-sem-nome")
     assert r.status_code == 422
+
+
+async def test_generated_slug_gives_up_with_a_clear_error_when_all_candidates_are_taken(client):
+    base = "tenant-test-lotado"
+    taken = [base, *(f"{base}-{n}" for n in range(2, 12))]  # os 11 candidatos possíveis
+    values = ", ".join(f"('{slug}', 'Ocupado')" for slug in taken)
+    await owner_sql(f"INSERT INTO tenants (slug, name) VALUES {values}")
+    _, auth = await logged_in(client)
+
+    r = await client.post("/tenants", json={"name": "Tenant Test Lotado"}, headers=auth)
+
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "slug_unavailable"
+    # informando um slug próprio, o usuário consegue contornar
+    ok = await client.post(
+        "/tenants",
+        json={"name": "Tenant Test Lotado", "slug": "tenant-test-lotado-novo"},
+        headers=auth,
+    )
+    assert ok.status_code == 201

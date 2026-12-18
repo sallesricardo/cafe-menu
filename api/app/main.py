@@ -3,9 +3,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
+from app.errors import install_error_handlers, request_id_middleware
 from app.routers import admin_categories, admin_items, auth, public, tenants
 
 app = FastAPI(title="Cafe Menu API", version="0.1.0")
+install_error_handlers(app)
+app.middleware("http")(request_id_middleware)
 app.include_router(auth.router)
 app.include_router(tenants.router)
 app.include_router(admin_categories.router)
