@@ -74,3 +74,7 @@ async def remove_membership(tenant_id: uuid.UUID, user_id: uuid.UUID) -> None:
         t=tenant_id,
         u=user_id,
     )
+
+
+# Cafeterias dos testes do painel (criadas pela fixture `team`)
+ALFA, BETA = "cat-test-alfa", "cat-test-beta"

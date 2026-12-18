@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 from argon2 import PasswordHasher
+from helpers import ALFA, BETA, add_membership, cookie, login_token, owner_sql, register
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -126,3 +127,43 @@ def fast_password_hashing(monkeypatch):
     monkeypatch.setattr(
         security, "_hasher", PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
     )
+
+
+async def _clean_panel_data() -> None:
+    await owner_sql("DELETE FROM tenants WHERE slug LIKE 'cat-test-%'")
+    await owner_sql("DELETE FROM users WHERE email LIKE 'cat-test-%'")
+
+
+@pytest.fixture
+async def team(client):
+    """Quatro pessoas na cafeteria Alfa (dono, admin, equipe e alguém sem vínculo) e o dono da
+    cafeteria Beta, para tentar atravessar o isolamento. Devolve os headers de login de cada um."""
+    await _clean_panel_data()
+
+    async def signup(tag: str, **extra) -> tuple[dict, dict]:
+        email = f"cat-test-{tag}-{uuid.uuid4().hex[:6]}@example.com"
+        r = await register(client, email, **extra)
+        assert r.status_code == 201, r.text
+        return r.json(), cookie(await login_token(client, email))
+
+    owner, owner_h = await signup("owner", cafe_name="Cat Test Alfa")
+    beta, beta_h = await signup("beta", cafe_name="Cat Test Beta")
+    admin, admin_h = await signup("admin")
+    staff, staff_h = await signup("staff")
+    _, outsider_h = await signup("outsider")
+
+    alfa_id = uuid.UUID(owner["tenant"]["tenant_id"])
+    await add_membership(alfa_id, uuid.UUID(admin["id"]), "admin")
+    await add_membership(alfa_id, uuid.UUID(staff["id"]), "staff")
+    assert owner["tenant"]["slug"] == ALFA and beta["tenant"]["slug"] == BETA
+    yield {
+        "owner": owner_h,
+        "admin": admin_h,
+        "staff": staff_h,
+        "outsider": outsider_h,
+        "beta_owner": beta_h,
+        "alfa_id": alfa_id,
+        "beta_id": uuid.UUID(beta["tenant"]["tenant_id"]),
+        "admin_id": uuid.UUID(admin["id"]),
+    }
+    await _clean_panel_data()

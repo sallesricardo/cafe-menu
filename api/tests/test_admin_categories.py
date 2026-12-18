@@ -8,55 +8,11 @@ import asyncio
 import uuid
 
 import pytest
-from helpers import add_membership, cookie, login_token, owner_sql, register, remove_membership
-
-ALFA, BETA = "cat-test-alfa", "cat-test-beta"
+from helpers import ALFA, BETA, owner_sql, remove_membership  # noqa: F401
 
 
 def url(slug: str = ALFA, suffix: str = "") -> str:
     return f"/admin/{slug}/categories{suffix}"
-
-
-async def _clean():
-    await owner_sql("DELETE FROM tenants WHERE slug LIKE 'cat-test-%'")
-    await owner_sql("DELETE FROM users WHERE email LIKE 'cat-test-%'")
-
-
-@pytest.fixture(autouse=True)
-async def clean():
-    await _clean()
-    yield
-    await _clean()
-
-
-@pytest.fixture
-async def team(client):
-    """Headers de login de cada papel e os ids das duas cafeterias."""
-
-    async def signup(tag: str, **extra) -> tuple[dict, str]:
-        email = f"cat-test-{tag}-{uuid.uuid4().hex[:6]}@example.com"
-        r = await register(client, email, **extra)
-        assert r.status_code == 201, r.text
-        return r.json(), cookie(await login_token(client, email))
-
-    owner, owner_h = await signup("owner", cafe_name="Cat Test Alfa")
-    beta, beta_h = await signup("beta", cafe_name="Cat Test Beta")
-    admin, admin_h = await signup("admin")
-    staff, staff_h = await signup("staff")
-    _, outsider_h = await signup("outsider")
-
-    alfa_id = uuid.UUID(owner["tenant"]["tenant_id"])
-    await add_membership(alfa_id, uuid.UUID(admin["id"]), "admin")
-    await add_membership(alfa_id, uuid.UUID(staff["id"]), "staff")
-    return {
-        "owner": owner_h,
-        "admin": admin_h,
-        "staff": staff_h,
-        "outsider": outsider_h,
-        "beta_owner": beta_h,
-        "alfa_id": alfa_id,
-        "admin_id": uuid.UUID(admin["id"]),
-    }
 
 
 async def create(client, headers, name: str, slug: str = ALFA) -> dict:

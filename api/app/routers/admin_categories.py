@@ -80,5 +80,11 @@ async def rename_category(category_id: uuid.UUID, body: CategoryUpdate, access: 
 async def delete_category(category_id: uuid.UUID, access: Manager):
     category = await _get_or_404(access.session, category_id)
     await access.session.delete(category)
-    await access.session.flush()
+    try:
+        await access.session.flush()
+    except IntegrityError:  # a FK composta de items impede apagar categoria que ainda tem itens
+        raise HTTPException(
+            status_code=409,
+            detail="A categoria ainda tem itens: mova ou exclua os itens antes",
+        ) from None
     return Response(status_code=204)

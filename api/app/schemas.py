@@ -1,6 +1,9 @@
 import uuid
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.models import MAX_PRICE_CENTS
 
 
 class CategoryOut(BaseModel):
@@ -78,3 +81,92 @@ class CategoryUpdate(BaseModel):
 
 class CategoryOrderIn(BaseModel):
     ids: list[uuid.UUID]  # todas as categorias da cafeteria, na ordem desejada
+
+
+# Preço em centavos, inteiro estrito: "12" ou 12.5 não passam (evita erros de arredondamento)
+PriceCents = Annotated[int, Field(strict=True, ge=0, le=MAX_PRICE_CENTS)]
+
+
+def _no_nulls(model: BaseModel, fields: tuple[str, ...]) -> None:
+    for field in fields:
+        if field in model.model_fields_set and getattr(model, field) is None:
+            raise ValueError(f"{field} não pode ser nulo")
+
+
+class OptionCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["size", "addon"]  # size: escolhe um; addon: escolhe vários
+    name: str = Field(min_length=1, max_length=60)
+    price_cents: PriceCents = 0  # valor SOMADO ao preço do item
+
+
+class OptionUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    price_cents: PriceCents | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> "OptionUpdate":
+        _no_nulls(self, ("name", "price_cents"))
+        return self
+
+
+class OptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    kind: str
+    name: str
+    price_cents: int
+    position: int
+
+
+class ItemCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    category_id: uuid.UUID
+    name: str = Field(min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=500)
+    price_cents: PriceCents
+
+    @field_validator("description")
+    @classmethod
+    def _blank_description_is_none(cls, v: str | None) -> str | None:
+        return v or None
+
+
+class ItemUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    category_id: uuid.UUID | None = None  # mover para outra categoria
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    description: str | None = Field(default=None, max_length=500)  # null limpa a descrição
+    price_cents: PriceCents | None = None
+
+    @field_validator("description")
+    @classmethod
+    def _blank_description_is_none(cls, v: str | None) -> str | None:
+        return v or None
+
+    @model_validator(mode="after")
+    def _check(self) -> "ItemUpdate":
+        _no_nulls(self, ("category_id", "name", "price_cents"))
+        return self
+
+
+class ItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    category_id: uuid.UUID
+    name: str
+    description: str | None
+    price_cents: int
+    position: int
+    options: list[OptionOut]
+
+
+class ItemOrderIn(BaseModel):
+    ids: list[uuid.UUID]  # todos os itens da categoria, na ordem desejada

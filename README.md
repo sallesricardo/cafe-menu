@@ -119,3 +119,24 @@ Para proteger uma rota nova: `access: Member` (qualquer participante) ou `access
 | `PUT /order` `{"ids": [...]}` | define a ordem; precisa conter **todas** as categorias, sem repetição |
 
 Nomes: de 1 a 60 caracteres, sem espaços nas pontas (regra também no banco). A ordem aparece igual no cardápio público.
+
+### Itens e opções — `/admin/{slug}/...`
+
+Leitura: qualquer participante. Escrita: `owner` e `admin`.
+
+| Método e rota | O que faz |
+| --- | --- |
+| `GET /items` (`?category_id=`) | lista itens com suas opções, na ordem do cardápio (categoria, depois posição do item) |
+| `POST /items` | cria no fim da categoria: `category_id`, `name` (1–80), `price_cents`, `description` (até 500, opcional) |
+| `GET /items/{id}` | um item com as opções |
+| `PATCH /items/{id}` | altera parcialmente; `category_id` move o item para o fim da outra categoria; `description: null` limpa |
+| `DELETE /items/{id}` | exclui o item e as opções dele |
+| `PUT /categories/{id}/items/order` | ordem dos itens da categoria: precisa conter **todos** os ids dela |
+| `POST /items/{id}/options` | `kind` (`size` ou `addon`), `name` (1–60), `price_cents` |
+| `PATCH` e `DELETE /items/{id}/options/{option_id}` | altera nome/preço ou remove (o `kind` não muda) |
+
+- **Preço:** inteiro em centavos (`1250` = R$ 12,50), entre 0 e 10.000.000. `12.5` e `"1250"` são recusados.
+- **Opções:** `size` é a escolha de um tamanho (no máximo um) e `addon` é um adicional (quantos o cliente quiser). Em ambos, `price_cents` é o valor **somado** ao preço do item. Máximo de 30 opções por item. Tamanhos aparecem antes dos adicionais.
+- **Nomes:** únicos por categoria (itens) e por item e tipo (opções), sem diferenciar maiúsculas; conflito dá 409.
+- **Excluir categoria:** com itens dentro, retorna 409 (mova ou exclua os itens antes).
+- **Integridade no banco:** chaves estrangeiras compostas `(tenant_id, ...)` impedem que um item aponte para a categoria de outra cafeteria, mesmo por SQL direto. A checagem de FK ignora o RLS, por isso isso é necessário.
