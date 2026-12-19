@@ -90,6 +90,8 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [ ] **Dia 11 (seg):** setup do Next 16, Tailwind, shadcn/ui, cliente de API tipado (OpenAPI → TypeScript)
   - [ ] `cd web && npm install` e `npm run dev` abrem http://localhost:3000 com o estado da API "online" (API no ar)
   - [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
+  - [ ] `npm run smoke:dev` passa (sobe o `next dev` e falha se o log tiver erro; rode também antes de cada commit do frontend)
+  - [ ] `npm run dev` e o navegador em http://localhost:3000 sem erros no terminal
   - [ ] `npm run api:check` passa; depois de mudar uma rota da API, `npm run api:generate` atualiza os tipos
   - [ ] Pelo navegador: `http://localhost:3000/api/health` devolve `{"status":"ok"}` (proxy funcionando)
   - [ ] Ler o ADR-003 (proxy na mesma origem em vez de CORS)

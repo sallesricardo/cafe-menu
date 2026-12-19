@@ -12,7 +12,8 @@
     "api:export": "cd ../api && python -m app.export_openapi ../web/openapi.json",
     "api:types": "node scripts/api-types.mjs",
     "api:generate": "npm run api:export && npm run api:types",
-    "api:check": "node scripts/api-types.mjs --check"
+    "api:check": "node scripts/api-types.mjs --check",
+    "smoke:dev": "node scripts/dev-smoke.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.21",

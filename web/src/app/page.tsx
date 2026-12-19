@@ -8,7 +8,8 @@ import { publicServerApi } from "@/lib/api/server";
 // Pergunta à API se ela está de pé, pelo cliente tipado. Falha de rede conta como "fora do ar".
 async function isApiOnline(): Promise<boolean> {
   try {
-    const { data, response } = await publicServerApi().GET("/health");
+    const api = await publicServerApi();
+    const { data, response } = await api.GET("/health");
     return response.ok && data?.status === "ok";
   } catch {
     return false;

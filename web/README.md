@@ -19,6 +19,7 @@ O navegador chama `/api/...` e o Next repassa para a API (`rewrites` em `next.co
 | --- | --- |
 | `npm run dev` / `build` / `start` | desenvolvimento, build e servidor de produção |
 | `npm run lint` · `typecheck` · `test` | ESLint, `next typegen && tsc --noEmit` (o `typegen` gera os tipos de rotas, como `LayoutProps`, que só existiriam depois de um build) e Vitest |
+| `npm run smoke:dev` | sobe o `next dev`, acessa as rotas e **falha se o log tiver erro**. Existe porque algumas validações do Cache Components só rodam no modo dev: o `build` passa e o erro só aparece em `npm run dev` |
 | `npm run api:generate` | exporta o OpenAPI da API (`openapi.json`) e gera `src/lib/api/schema.d.ts` |
 | `npm run api:types` | só regenera os tipos a partir do `openapi.json` atual |
 | `npm run api:check` | falha se `schema.d.ts` estiver desatualizado (para o CI) |
@@ -44,9 +45,12 @@ try {
   else if (isApiError(e)) setFieldErrors(e.fieldMessages()); // { email: "...", password: "..." }
 }
 
-// Server Component (painel): repassa o cookie de login
-import { authedServerApi } from "@/lib/api/server"; // dentro de <Suspense>
-const { data } = await (await authedServerApi()).GET("/auth/me");
+// Server Component (painel): repassa o cookie de login. Dentro de <Suspense>.
+// Os helpers são assíncronos: chamam `await io()`, que declara I/O ao Next (sem isso o modo dev acusa
+// "unstable value Date.now() while prerendering", porque o openapi-fetch chama fetch com um Request).
+import { authedServerApi } from "@/lib/api/server";
+const api = await authedServerApi();
+const { data } = await api.GET("/auth/me");
 ```
 
 Os códigos de erro estão na tabela do README da raiz.
