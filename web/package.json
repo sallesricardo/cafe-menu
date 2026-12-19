@@ -1,0 +1,46 @@
+{
+  "name": "cafe-menu-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "api:export": "cd ../api && python -m app.export_openapi ../web/openapi.json",
+    "api:types": "node scripts/api-types.mjs",
+    "api:generate": "npm run api:export && npm run api:types",
+    "api:check": "node scripts/api-types.mjs --check"
+  },
+  "dependencies": {
+    "@radix-ui/react-label": "^2.1.21",
+    "@radix-ui/react-slot": "^1.5.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "openapi-fetch": "^0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

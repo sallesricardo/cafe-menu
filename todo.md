@@ -18,8 +18,8 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [x] A API conecta como `DB_CAFE_USER` (sem `SUPERUSER` e sem `BYPASSRLS`)
 - [x] Auth: o JWT identifica só o usuário; o tenant ativo vem da URL e é validado pelos vínculos (`memberships`)
 - [x] Excluir categoria com itens: o banco recusa (FK composta) e a API responde 409
-- [ ] Dia 11: configurar CORS com credenciais (o Next.js em outra origem chama a API com cookie) e revisar o CSRF
-- [ ] Antes do deploy: limite de tentativas de login (rate limit)
+- [x] Dia 11: CORS não será necessário: o Next faz proxy de `/api/*` na mesma origem (ADR-003). CSRF segue coberto por `SameSite=Lax`
+- [ ] Antes do deploy: limite de tentativas de login (rate limit); a API vê o IP do Next, então o IP real do cliente precisa ser repassado (ADR-003)
 - [ ] Provisionamento de produção: criar o papel da API e os privilégios padrões (reaproveitar `db/roles.sql`)
 
 ---
@@ -78,16 +78,22 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] No `/docs` (logado): criar um item, adicionar um tamanho e um adicional, ver o item com as opções e tentar excluir a categoria (409)
   - [x] Conferir um preço inválido (`12.5`) dando 422
   - [x] Commit com a migration `0005` e `app/routers/admin_items.py`
-- [ ] **Dia 10 (sex):** testes de API, paginação e erros padronizados
-  - [ ] `pytest --cov` passa e a cobertura de `app/` fica em ~99%
-  - [ ] No `/docs`: provocar um 401, um 409 e um 422 e conferir o formato `{"error": {"code", "message", "request_id"}}`
-  - [ ] `GET /admin/{slug}/items?limit=2&offset=2` devolve `data`, `total`, `limit`, `offset`
-  - [ ] Ler a tabela de códigos de erro do README (o frontend da Semana 3 vai depender dela)
-  - [ ] Commit da Semana 2 e tag `semana-2`
+- [x] **Dia 10 (sex):** testes de API, paginação e erros padronizados
+  - [x] `pytest --cov` passa e a cobertura de `app/` fica em ~99%
+  - [x] No `/docs`: provocar um 401, um 409 e um 422 e conferir o formato `{"error": {"code", "message", "request_id"}}`
+  - [x] `GET /admin/{slug}/items?limit=2&offset=2` devolve `data`, `total`, `limit`, `offset`
+  - [x] Ler a tabela de códigos de erro do README (o frontend da Semana 3 vai depender dela)
+  - [x] Commit da Semana 2 e tag `semana-2`
 
 ## Semana 3 — Painel admin (Next.js 16)
 
 - [ ] **Dia 11 (seg):** setup do Next 16, Tailwind, shadcn/ui, cliente de API tipado (OpenAPI → TypeScript)
+  - [ ] `cd web && npm install` e `npm run dev` abrem http://localhost:3000 com o estado da API "online" (API no ar)
+  - [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
+  - [ ] `npm run api:check` passa; depois de mudar uma rota da API, `npm run api:generate` atualiza os tipos
+  - [ ] Pelo navegador: `http://localhost:3000/api/health` devolve `{"status":"ok"}` (proxy funcionando)
+  - [ ] Ler o ADR-003 (proxy na mesma origem em vez de CORS)
+  - [ ] Commit com `web/` (inclui `package-lock.json`) e `api/app/export_openapi.py`
 - [ ] **Dia 12 (ter):** login, layout protegido e troca de tenant, se o usuário tiver mais de um
 - [ ] **Dia 13 (qua):** tela de categorias, com reordenação por arrastar
 - [ ] **Dia 14 (qui):** tela de itens (formulário, validação, opções)

@@ -5,8 +5,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_session
 from app.errors import install_error_handlers, request_id_middleware
 from app.routers import admin_categories, admin_items, auth, public, tenants
+from app.schemas import ErrorResponse
 
-app = FastAPI(title="Cafe Menu API", version="0.1.0")
+app = FastAPI(
+    title="Cafe Menu API",
+    version="0.1.0",
+    # Todo erro da API usa o mesmo envelope (app/errors.py); declarar aqui o descreve no OpenAPI
+    # e substitui o HTTPValidationError que o FastAPI usaria no 422.
+    responses={
+        422: {"model": ErrorResponse, "description": "Dados inválidos (veja `error.fields`)"},
+        "default": {"model": ErrorResponse, "description": "Qualquer outro erro"},
+    },
+)
 install_error_handlers(app)
 app.middleware("http")(request_id_middleware)
 app.include_router(auth.router)

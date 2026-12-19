@@ -2,7 +2,7 @@
 
 Cardápio digital para cafeterias. FastAPI + Next.js 16 + PostgreSQL com RLS por tenant.
 
-## Rodando localmente
+## Rodando localmente (API)
 
 ```bash
 cp .env.example .env
@@ -204,3 +204,18 @@ Listas pequenas por natureza (categorias, opções de um item) não são paginad
 
 - `cd api && pytest --cov` mede a cobertura (o `pyproject.toml` já configura o coverage para o código assíncrono em greenlets).
 - `tests/test_route_guard.py` percorre o OpenAPI e exige 401 sem login em **toda** rota que não esteja na lista de rotas públicas: rota nova nasce protegida.
+
+## Frontend (`web/`)
+
+Next.js 16 + Tailwind 4 + componentes shadcn/ui, com cliente de API tipado a partir do OpenAPI. O navegador fala só com o Next, que repassa `/api/*` para a API
+([ADR-003](docs/adr/0003-frontend-na-mesma-origem-via-proxy.md)). Detalhes em [web/README.md](web/README.md).
+
+```bash
+# terminal 1: API (com o banco no ar)
+cd api && uvicorn app.main:app --reload
+
+# terminal 2: frontend
+cd web && cp .env.example .env.local && npm install && npm run dev
+```
+
+Mudou uma rota ou schema da API? Rode `npm run api:generate` em `web/` e faça commit de `openapi.json` e `src/lib/api/schema.d.ts`.

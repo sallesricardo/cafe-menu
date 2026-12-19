@@ -170,3 +170,21 @@ class ItemOut(BaseModel):
 
 class ItemOrderIn(BaseModel):
     ids: list[uuid.UUID]  # todos os itens da categoria, na ordem desejada
+
+
+# ---- formato de erro (descrito no OpenAPI para o cliente tipado do frontend)
+class ErrorFieldOut(BaseModel):
+    field: str  # onde: "body.email", "query.limit", "path.item_id"
+    code: str
+    message: str
+
+
+class ErrorBody(BaseModel):
+    code: str  # estável: o frontend decide pelo código, não pelo texto
+    message: str
+    request_id: str
+    fields: list[ErrorFieldOut] | None = None  # só nos erros de validação (422)
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorBody
