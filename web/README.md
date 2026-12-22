@@ -19,14 +19,37 @@ O navegador chama `/api/...` e o Next repassa para a API (`rewrites` em `next.co
 | --- | --- |
 | `npm run dev` / `build` / `start` | desenvolvimento, build e servidor de produção |
 | `npm run lint` · `typecheck` · `test` | ESLint, `next typegen && tsc --noEmit` (o `typegen` gera os tipos de rotas, como `LayoutProps`, que só existiriam depois de um build) e Vitest |
-| `npm run smoke:dev` | sobe o `next dev`, acessa as rotas e **falha se o log tiver erro**. Existe porque algumas validações do Cache Components só rodam no modo dev: o `build` passa e o erro só aparece em `npm run dev` |
+| `npm run smoke:dev` | sobe o `next dev`, abre as rotas e **falha se o log tiver erro**. Pega o que só o modo dev valida (a validação "instant" do Cache Components: `Date.now()` instável, segmento descartado) |
+| `npm run smoke:prod` | `next build` + `next start` e as mesmas verificações. Pega o que só existe no build: por exemplo, um formulário que sai **vazio** no HTML do servidor |
 | `npm run api:generate` | exporta o OpenAPI da API (`openapi.json`) e gera `src/lib/api/schema.d.ts` |
 | `npm run api:types` | só regenera os tipos a partir do `openapi.json` atual |
 | `npm run api:check` | falha se `schema.d.ts` estiver desatualizado (para o CI) |
 
+Os dois smokes se complementam: um defeito de cada tipo passa despercebido no outro (medido). Rode ambos antes de commitar o frontend.
+Sem argumentos testam só as rotas públicas e a barreira do painel. Para cobrir o painel logado, informe um usuário já cadastrado (com a API no ar):
+
+```bash
+SMOKE_EMAIL=ana@example.com SMOKE_PASSWORD=... SMOKE_SLUG=cafe-central npm run smoke:dev
+```
+
+Se a máquina for lenta, aumente a espera pela validação do modo dev com `SMOKE_WAIT_MS` (padrão 8000: a validação escreve no log 4 a 5 s depois da resposta).
+
 `api:generate` chama `python -m app.export_openapi` na pasta `../api`: ative o ambiente virtual da API antes.
 **Sempre que uma rota ou um schema da API mudar, rode `npm run api:generate` e faça commit de `openapi.json` e
 `schema.d.ts`.** Um teste da API (`test_exported_openapi_in_web_is_up_to_date`) falha se você esquecer.
+
+## Rotas
+
+| Rota | O que é |
+| --- | --- |
+| `/` | apresentação, com o estado da API |
+| `/login` | entrar (`?next=` volta ao destino; `?expired=1` avisa que a sessão expirou) |
+| `/cadastro` | criar conta, com a primeira cafeteria opcional; já entra no painel |
+| `/painel` | uma cafeteria: abre direto; várias: lista para escolher; nenhuma: pede para criar a primeira |
+| `/painel/[slug]` | painel da cafeteria (o seletor do cabeçalho troca de cafeteria) |
+
+Proteção do painel e decisões (proxy otimista, `getMe()`, sessão expirada): [ADR-004](../docs/adr/0004-sessao-e-protecao-do-painel.md).
+**Regra para páginas novas do painel:** `const me = await getMe(); if (!me) return null;` (ver o ADR).
 
 ## Chamando a API
 

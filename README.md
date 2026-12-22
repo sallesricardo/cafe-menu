@@ -219,3 +219,5 @@ cd web && cp .env.example .env.local && npm install && npm run dev
 ```
 
 Mudou uma rota ou schema da API? Rode `npm run api:generate` em `web/` e faça commit de `openapi.json` e `src/lib/api/schema.d.ts`.
+
+Telas: `/login`, `/cadastro`, `/painel` e `/painel/[slug]` (troca de cafeteria no cabeçalho). Proteção do painel: [ADR-004](docs/adr/0004-sessao-e-protecao-do-painel.md). Antes de commitar o frontend: `npm run lint && npm run typecheck && npm test && npm run smoke:dev && npm run smoke:prod`.

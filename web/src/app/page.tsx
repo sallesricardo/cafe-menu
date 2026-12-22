@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import { Coffee } from "lucide-react";
 
+import Link from "next/link";
+
 import { Badge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicServerApi } from "@/lib/api/server";
 
@@ -29,9 +32,16 @@ export default function Home() {
         <Coffee className="size-10" aria-hidden />
         <h1 className="text-3xl font-semibold tracking-tight">Cardápio para cafeterias</h1>
         <p className="text-muted-foreground">
-          Cada cafeteria gerencia o próprio cardápio em um painel e o compartilha por link e QR code. Login e painel
-          chegam nos próximos dias.
+          Cada cafeteria gerencia o próprio cardápio em um painel e o compartilha por link e QR code.
         </p>
+        <div className="flex gap-3">
+          <Link href="/login" className={buttonVariants()}>
+            Entrar
+          </Link>
+          <Link href="/cadastro" className={buttonVariants({ variant: "outline" })}>
+            Criar conta
+          </Link>
+        </div>
       </div>
 
       <Card>
