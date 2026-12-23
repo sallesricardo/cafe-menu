@@ -47,9 +47,29 @@ Se a máquina for lenta, aumente a espera pela validação do modo dev com `SMOK
 | `/cadastro` | criar conta, com a primeira cafeteria opcional; já entra no painel |
 | `/painel` | uma cafeteria: abre direto; várias: lista para escolher; nenhuma: pede para criar a primeira |
 | `/painel/[slug]` | painel da cafeteria (o seletor do cabeçalho troca de cafeteria) |
+| `/painel/[slug]/categorias` | listar, criar, renomear, excluir e reordenar categorias (equipe só vê) |
 
 Proteção do painel e decisões (proxy otimista, `getMe()`, sessão expirada): [ADR-004](../docs/adr/0004-sessao-e-protecao-do-painel.md).
 **Regra para páginas novas do painel:** `const me = await getMe(); if (!me) return null;` (ver o ADR).
+
+## Tela de categorias
+
+`CategoryManager` (`src/components/categories/`) recebe a lista já carregada pelo servidor e o papel do usuário (`canManage`).
+Quem gerencia vê alça de arrastar, setas, renomear e excluir; a equipe vê só a lista e um aviso de somente leitura.
+
+- **Reordenar** (arrastando pela alça, pelo teclado ou pelas setas): a tela muda na hora e o salvamento vai por uma **fila**, um pedido por vez,
+  sempre com a lista completa (a API exige todos os ids). Se um pedido falhar, os seguintes da fila **não** são enviados e a lista é
+  recarregada do servidor; `invalid_order` (alguém mudou a lista em outro lugar) mostra um aviso, não um erro.
+  Enquanto a ordem salva, criar, renomear e excluir esperam.
+- **Excluir** pede confirmação na própria linha. Categoria com itens (`category_not_empty`) mostra o motivo e não some.
+- **Renomear:** Enter salva, Esc cancela; nome igual ao atual não chama a API.
+- Categoria que outra pessoa já excluiu (`category_not_found`) some da lista com um aviso, em vez de ficar travada.
+- Sessão expirada (`unauthenticated`) em qualquer ação leva ao login com o aviso.
+- Acessibilidade: `aria-label` em todos os botões, alça com instruções e anúncios do dnd-kit em português, e região `status` que anuncia as
+  mudanças feitas pelas setas.
+
+O gesto de arrastar com o mouse **não é coberto por teste automatizado** (o jsdom não tem layout): os testes cobrem a lógica
+(`src/lib/reorder.ts`), a ligação do `onDragEnd` com o salvamento e o caminho pelas setas, que usa o mesmo código. O Playwright (Dia 26) fecha essa lacuna.
 
 ## Chamando a API
 

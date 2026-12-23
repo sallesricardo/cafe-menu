@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { authedServerApi } from "@/lib/api/server";
 import { getMe } from "@/lib/auth";
@@ -39,14 +41,19 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
         <CardHeader>
           <CardTitle>Categorias</CardTitle>
           <CardDescription>
-            {categories ? `${categories.length} cadastrada(s).` : "Não foi possível carregar."} O gerenciamento
-            chega no próximo passo.
+            {categories ? `${categories.length} cadastrada(s).` : "Não foi possível carregar."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-3">
           <ul className="list-disc pl-5 text-sm">
             {categories?.map((c) => <li key={c.id}>{c.name}</li>)}
           </ul>
+          <Link
+            href={`/painel/${slug}/categorias`}
+            className={buttonVariants({ variant: "outline", className: "self-start" })}
+          >
+            {canManage(membership.role) ? "Gerenciar categorias" : "Ver categorias"}
+          </Link>
         </CardContent>
       </Card>
     </div>

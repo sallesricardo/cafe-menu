@@ -106,7 +106,7 @@ try {
     if (login.status !== 200 || !cookie) {
       fail("o login do smoke não funcionou: confira a API no ar, SMOKE_EMAIL e SMOKE_PASSWORD");
     } else {
-      const authed = ["/painel", ...(SMOKE_SLUG ? [`/painel/${SMOKE_SLUG}`] : [])];
+      const authed = ["/painel", ...(SMOKE_SLUG ? [`/painel/${SMOKE_SLUG}`, `/painel/${SMOKE_SLUG}/categorias`] : [])];
       for (const route of authed) {
         const { response, body } = await visit(route, { cookie });
         console.log(`GET ${route} (logado) -> ${response.status}`);

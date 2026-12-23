@@ -87,16 +87,23 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 
 ## Semana 3 — Painel admin (Next.js 16)
 
-- [ ] **Dia 11 (seg):** setup do Next 16, Tailwind, shadcn/ui, cliente de API tipado (OpenAPI → TypeScript)
-  - [ ] `cd web && npm install` e `npm run dev` abrem http://localhost:3000 com o estado da API "online" (API no ar)
-  - [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
-  - [ ] `npm run smoke:dev` passa (sobe o `next dev` e falha se o log tiver erro; rode também antes de cada commit do frontend)
-  - [ ] `npm run dev` e o navegador em http://localhost:3000 sem erros no terminal
-  - [ ] `npm run api:check` passa; depois de mudar uma rota da API, `npm run api:generate` atualiza os tipos
-  - [ ] Pelo navegador: `http://localhost:3000/api/health` devolve `{"status":"ok"}` (proxy funcionando)
-  - [ ] Ler o ADR-003 (proxy na mesma origem em vez de CORS)
-  - [ ] Commit com `web/` (inclui `package-lock.json`) e `api/app/export_openapi.py`
+- [x] **Dia 11 (seg):** setup do Next 16, Tailwind, shadcn/ui, cliente de API tipado (OpenAPI → TypeScript)
+  - [x] `cd web && npm install` e `npm run dev` abrem http://localhost:3000 com o estado da API "online" (API no ar)
+  - [x] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
+  - [x] `npm run smoke:dev` passa (sobe o `next dev` e falha se o log tiver erro; rode também antes de cada commit do frontend)
+  - [x] `npm run dev` e o navegador em http://localhost:3000 sem erros no terminal
+  - [x] `npm run api:check` passa; depois de mudar uma rota da API, `npm run api:generate` atualiza os tipos
+  - [x] Pelo navegador: `http://localhost:3000/api/health` devolve `{"status":"ok"}` (proxy funcionando)
+  - [x] Ler o ADR-003 (proxy na mesma origem em vez de CORS)
+  - [x] Commit com `web/` (inclui `package-lock.json`) e `api/app/export_openapi.py`
 - [ ] **Dia 12 (ter):** login, layout protegido e troca de tenant, se o usuário tiver mais de um
+  - [ ] `npm test` passa (89 testes) e `npm run lint`, `typecheck` e `build` também
+  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam; com `SMOKE_EMAIL`, `SMOKE_PASSWORD` e `SMOKE_SLUG` (usuário já cadastrado, API no ar) cobrem também o painel logado
+  - [ ] No navegador: criar conta com cafeteria e cair no painel; sair; entrar de novo; abrir `/painel/<slug>` deslogado e voltar a ele depois do login (`?next=`)
+  - [ ] No navegador, com uma conta com 2 cafeterias: trocar de cafeteria pelo seletor do cabeçalho
+  - [ ] No navegador, com uma conta sem cafeteria: ver "Crie sua primeira cafeteria" e criar uma
+  - [ ] Ler o ADR-004 (por que a sessão expirada não usa `redirect()` e por que há dois smokes)
+  - [ ] Commit da tela de login e do painel
 - [ ] **Dia 13 (qua):** tela de categorias, com reordenação por arrastar
 - [ ] **Dia 14 (qui):** tela de itens (formulário, validação, opções)
 - [ ] **Dia 15 (sex):** upload de imagem com URL pré-assinada (MinIO local, R2 em produção)
