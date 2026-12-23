@@ -96,15 +96,23 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] Pelo navegador: `http://localhost:3000/api/health` devolve `{"status":"ok"}` (proxy funcionando)
   - [x] Ler o ADR-003 (proxy na mesma origem em vez de CORS)
   - [x] Commit com `web/` (inclui `package-lock.json`) e `api/app/export_openapi.py`
-- [ ] **Dia 12 (ter):** login, layout protegido e troca de tenant, se o usuário tiver mais de um
-  - [ ] `npm test` passa (89 testes) e `npm run lint`, `typecheck` e `build` também
-  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam; com `SMOKE_EMAIL`, `SMOKE_PASSWORD` e `SMOKE_SLUG` (usuário já cadastrado, API no ar) cobrem também o painel logado
-  - [ ] No navegador: criar conta com cafeteria e cair no painel; sair; entrar de novo; abrir `/painel/<slug>` deslogado e voltar a ele depois do login (`?next=`)
-  - [ ] No navegador, com uma conta com 2 cafeterias: trocar de cafeteria pelo seletor do cabeçalho
-  - [ ] No navegador, com uma conta sem cafeteria: ver "Crie sua primeira cafeteria" e criar uma
-  - [ ] Ler o ADR-004 (por que a sessão expirada não usa `redirect()` e por que há dois smokes)
-  - [ ] Commit da tela de login e do painel
+- [x] **Dia 12 (ter):** login, layout protegido e troca de tenant, se o usuário tiver mais de um
+  - [x] `npm test` passa (89 testes) e `npm run lint`, `typecheck` e `build` também
+  - [x] `npm run smoke:dev` e `npm run smoke:prod` passam; com `SMOKE_EMAIL`, `SMOKE_PASSWORD` e `SMOKE_SLUG` (usuário já cadastrado, API no ar) cobrem também o painel logado
+  - [x] No navegador: criar conta com cafeteria e cair no painel; sair; entrar de novo; abrir `/painel/<slug>` deslogado e voltar a ele depois do login (`?next=`)
+  - [x] No navegador, com uma conta com 2 cafeterias: trocar de cafeteria pelo seletor do cabeçalho
+  - [x] No navegador, com uma conta sem cafeteria: ver "Crie sua primeira cafeteria" e criar uma
+  - [x] Ler o ADR-004 (por que a sessão expirada não usa `redirect()` e por que há dois smokes)
+  - [x] Commit da tela de login e do painel
 - [ ] **Dia 13 (qua):** tela de categorias, com reordenação por arrastar
+  - [ ] `npm install` (nova dependência: `@dnd-kit`), depois `npm test` (137 testes), `lint`, `typecheck` e `build`
+  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` cobrem também `/painel/<slug>/categorias`)
+  - [ ] No navegador, como dono: criar uma categoria; renomear (Enter salva, Esc cancela); **arrastar** pela alça e recarregar a página (a ordem fica)
+  - [ ] No navegador, só com o teclado: Tab até a alça, Espaço, setas, Espaço; e também pelas setas dos botões
+  - [ ] No navegador: tentar criar uma categoria com nome repetido (aparece no campo) e excluir uma que tem itens (a API responde `category_not_empty`; hoje só dá para testar pela API ou pelo `/docs`)
+  - [ ] No navegador, como equipe (`staff`): lista somente leitura, sem alça nem botões
+  - [ ] Abrir duas abas, reordenar em uma e depois na outra: a segunda recarrega e avisa
+  - [ ] Commit da tela de categorias
 - [ ] **Dia 14 (qui):** tela de itens (formulário, validação, opções)
 - [ ] **Dia 15 (sex):** upload de imagem com URL pré-assinada (MinIO local, R2 em produção)
 
