@@ -44,4 +44,11 @@ describe("localizedFieldMessages", () => {
     const messages = localizedFieldMessages(withFields([{ field: "query.limit", code: "less_than_equal", message: "máx 100" }]));
     expect(messages).toEqual({ "query.limit": "máx 100" });
   });
+
+  it("qualquer erro do preço (que a API recebe em centavos) vira orientação em reais", () => {
+    const messages = localizedFieldMessages(
+      withFields([{ field: "body.price_cents", code: "less_than_equal", message: "Input should be less than or equal to 10000000" }]),
+    );
+    expect(messages).toEqual({ price_cents: "Informe um preço válido, por exemplo 12,50" });
+  });
 });

@@ -26,7 +26,10 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
 
   // Primeira chamada autenticada ao painel da API: confirma que o cookie e o slug funcionam juntos.
   const api = await authedServerApi();
-  const { data: categories } = await api.GET("/admin/{slug}/categories", { params: { path: { slug } } });
+  const [{ data: categories }, { data: itemsPage }] = await Promise.all([
+    api.GET("/admin/{slug}/categories", { params: { path: { slug } } }),
+    api.GET("/admin/{slug}/items", { params: { path: { slug }, query: { limit: 1 } } }), // só para saber o total
+  ]);
 
   return (
     <div className="grid gap-6">
@@ -53,6 +56,22 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
             className={buttonVariants({ variant: "outline", className: "self-start" })}
           >
             {canManage(membership.role) ? "Gerenciar categorias" : "Ver categorias"}
+          </Link>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Itens</CardTitle>
+          <CardDescription>
+            {itemsPage ? `${itemsPage.total} cadastrado(s).` : "Não foi possível carregar."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href={`/painel/${slug}/itens`}
+            className={buttonVariants({ variant: "outline", className: "self-start" })}
+          >
+            {canManage(membership.role) ? "Gerenciar itens" : "Ver itens"}
           </Link>
         </CardContent>
       </Card>

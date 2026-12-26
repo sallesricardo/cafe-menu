@@ -106,7 +106,15 @@ try {
     if (login.status !== 200 || !cookie) {
       fail("o login do smoke não funcionou: confira a API no ar, SMOKE_EMAIL e SMOKE_PASSWORD");
     } else {
-      const authed = ["/painel", ...(SMOKE_SLUG ? [`/painel/${SMOKE_SLUG}`, `/painel/${SMOKE_SLUG}/categorias`] : [])];
+      const authed = ["/painel"];
+      if (SMOKE_SLUG) {
+        authed.push(`/painel/${SMOKE_SLUG}`, `/painel/${SMOKE_SLUG}/categorias`, `/painel/${SMOKE_SLUG}/itens`, `/painel/${SMOKE_SLUG}/itens/novo`);
+        // a edição de um item só pode ser aberta se houver um: pergunta à API (só leitura, nada é criado)
+        const list = await fetch(`${BASE}/api/admin/${SMOKE_SLUG}/items?limit=1`, { headers: { cookie } });
+        const first = list.ok ? (await list.json()).data?.[0] : undefined;
+        if (first) authed.push(`/painel/${SMOKE_SLUG}/itens/${first.id}`);
+        else console.log("(sem itens nesta cafeteria: a página de edição de item não foi testada)");
+      }
       for (const route of authed) {
         const { response, body } = await visit(route, { cookie });
         console.log(`GET ${route} (logado) -> ${response.status}`);

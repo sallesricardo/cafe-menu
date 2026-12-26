@@ -6,6 +6,8 @@ import type { ApiError, FieldError } from "./api/errors";
  */
 function messageFor({ field, code, message }: FieldError): string {
   const name = field.split(".").pop() ?? field;
+  // O preço chega à API em centavos inteiros; qualquer recusa dela vira orientação no formato que a pessoa digita
+  if (name === "price_cents") return "Informe um preço válido, por exemplo 12,50";
   switch (code) {
     case "missing":
       return "Campo obrigatório";

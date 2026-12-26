@@ -104,16 +104,25 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] No navegador, com uma conta sem cafeteria: ver "Crie sua primeira cafeteria" e criar uma
   - [x] Ler o ADR-004 (por que a sessão expirada não usa `redirect()` e por que há dois smokes)
   - [x] Commit da tela de login e do painel
-- [ ] **Dia 13 (qua):** tela de categorias, com reordenação por arrastar
-  - [ ] `npm install` (nova dependência: `@dnd-kit`), depois `npm test` (137 testes), `lint`, `typecheck` e `build`
-  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` cobrem também `/painel/<slug>/categorias`)
-  - [ ] No navegador, como dono: criar uma categoria; renomear (Enter salva, Esc cancela); **arrastar** pela alça e recarregar a página (a ordem fica)
-  - [ ] No navegador, só com o teclado: Tab até a alça, Espaço, setas, Espaço; e também pelas setas dos botões
-  - [ ] No navegador: tentar criar uma categoria com nome repetido (aparece no campo) e excluir uma que tem itens (a API responde `category_not_empty`; hoje só dá para testar pela API ou pelo `/docs`)
-  - [ ] No navegador, como equipe (`staff`): lista somente leitura, sem alça nem botões
-  - [ ] Abrir duas abas, reordenar em uma e depois na outra: a segunda recarrega e avisa
-  - [ ] Commit da tela de categorias
+- [x] **Dia 13 (qua):** tela de categorias, com reordenação por arrastar
+  - [x] `npm install` (nova dependência: `@dnd-kit`), depois `npm test` (137 testes), `lint`, `typecheck` e `build`
+  - [x] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` cobrem também `/painel/<slug>/categorias`)
+  - [x] No navegador, como dono: criar uma categoria; renomear (Enter salva, Esc cancela); **arrastar** pela alça e recarregar a página (a ordem fica)
+  - [x] No navegador, só com o teclado: Tab até a alça, Espaço, setas, Espaço; e também pelas setas dos botões
+  - [x] No navegador: tentar criar uma categoria com nome repetido (aparece no campo) e excluir uma que tem itens (a API responde `category_not_empty`; hoje só dá para testar pela API ou pelo `/docs`)
+  - [x] No navegador, como equipe (`staff`): lista somente leitura, sem alça nem botões
+  - [x] Abrir duas abas, reordenar em uma e depois na outra: a segunda recarrega e avisa
+  - [x] Commit da tela de categorias
 - [ ] **Dia 14 (qui):** tela de itens (formulário, validação, opções)
+  - [ ] Sem dependência nova neste dia: `npm test` (260 testes), `lint`, `typecheck` e `build`
+  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` abrem `/itens`, `/itens/novo` e a edição de um item, se a cafeteria tiver algum)
+  - [ ] No navegador, como dono: criar um item com preço `9,50` e ver `R$ 9,50` na lista; editar só o preço e salvar; salvar de novo sem mudar nada (avisa que não há alteração)
+  - [ ] No navegador: adicionar um tamanho (`Grande`, acréscimo `4`) e um adicional (`Chantilly`, `2,00`); editar o acréscimo; excluir uma opção
+  - [ ] No navegador: testar preços `12,5`, `1.234,56`, `12.50`, `abc`, `12,345` e `100000,01` (os três últimos devem ser recusados com mensagem)
+  - [ ] No navegador: nome repetido na mesma categoria aparece no campo do nome; excluir um item pede confirmação
+  - [ ] No navegador, como equipe (`staff`): lista, item e opções somente leitura
+  - [ ] Olhar a lista de itens com a página aberta em duas abas (excluir um item numa aba e abrir o item na outra mostra "não encontrado")
+  - [ ] Commit da tela de itens
 - [ ] **Dia 15 (sex):** upload de imagem com URL pré-assinada (MinIO local, R2 em produção)
 
 ## Semana 4 — Cardápio público

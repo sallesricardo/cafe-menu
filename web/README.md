@@ -48,6 +48,9 @@ Se a máquina for lenta, aumente a espera pela validação do modo dev com `SMOK
 | `/painel` | uma cafeteria: abre direto; várias: lista para escolher; nenhuma: pede para criar a primeira |
 | `/painel/[slug]` | painel da cafeteria (o seletor do cabeçalho troca de cafeteria) |
 | `/painel/[slug]/categorias` | listar, criar, renomear, excluir e reordenar categorias (equipe só vê) |
+| `/painel/[slug]/itens` | itens agrupados por categoria, com preço e resumo das opções |
+| `/painel/[slug]/itens/novo` | criar item (`?categoria=<id>` já escolhe a categoria) |
+| `/painel/[slug]/itens/[id]` | editar o item, gerenciar tamanhos e adicionais e excluir |
 
 Proteção do painel e decisões (proxy otimista, `getMe()`, sessão expirada): [ADR-004](../docs/adr/0004-sessao-e-protecao-do-painel.md).
 **Regra para páginas novas do painel:** `const me = await getMe(); if (!me) return null;` (ver o ADR).
@@ -70,6 +73,17 @@ Quem gerencia vê alça de arrastar, setas, renomear e excluir; a equipe vê só
 
 O gesto de arrastar com o mouse **não é coberto por teste automatizado** (o jsdom não tem layout): os testes cobrem a lógica
 (`src/lib/reorder.ts`), a ligação do `onDragEnd` com o salvamento e o caminho pelas setas, que usa o mesmo código. O Playwright (Dia 26) fecha essa lacuna.
+
+## Tela de itens
+
+- **Preço** (`src/lib/money.ts`): a API guarda **centavos em inteiro**; a tela fala em reais. A conversão é feita com texto e inteiros, sem `float`.
+  Aceita `12`, `12,5`, `12,50`, `1.234,56`, `R$ 12,50` e, por costume, `12.50`. Ponto seguido de **exatamente 3 dígitos** é milhar (`1.500` = R$ 1.500,00); com 1 ou 2 dígitos é decimal.
+  Recusa vazio, negativo, letras, mais de 2 casas e acima de R$ 100.000,00 (o mesmo teto da API). Tudo isso é validado **antes** de chamar a API.
+- **Criar** leva à tela de edição, onde se cadastram as opções. **Editar envia só o que mudou** (e não chama a API se nada mudou).
+- **Opções:** `Tamanho` (o cliente escolhe um) e `Adicional` (escolhe quantos quiser); o acréscimo é **somado** ao preço do item. Limite de 30 por item, como na API.
+- **Lista:** busca todas as páginas da API (100 por vez, até 10 páginas) e avisa se houver mais itens do que os carregados.
+- **Equipe (`staff`)** vê a lista, o item e as opções em somente leitura, sem formulários nem botões.
+- **Ainda não tem:** reordenar itens dentro da categoria (a API já tem `PUT /categories/{id}/items/order`) e imagens (Dia 15).
 
 ## Chamando a API
 
