@@ -113,17 +113,23 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] No navegador, como equipe (`staff`): lista somente leitura, sem alça nem botões
   - [x] Abrir duas abas, reordenar em uma e depois na outra: a segunda recarrega e avisa
   - [x] Commit da tela de categorias
-- [ ] **Dia 14 (qui):** tela de itens (formulário, validação, opções)
-  - [ ] Sem dependência nova neste dia: `npm test` (260 testes), `lint`, `typecheck` e `build`
-  - [ ] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` abrem `/itens`, `/itens/novo` e a edição de um item, se a cafeteria tiver algum)
-  - [ ] No navegador, como dono: criar um item com preço `9,50` e ver `R$ 9,50` na lista; editar só o preço e salvar; salvar de novo sem mudar nada (avisa que não há alteração)
-  - [ ] No navegador: adicionar um tamanho (`Grande`, acréscimo `4`) e um adicional (`Chantilly`, `2,00`); editar o acréscimo; excluir uma opção
-  - [ ] No navegador: testar preços `12,5`, `1.234,56`, `12.50`, `abc`, `12,345` e `100000,01` (os três últimos devem ser recusados com mensagem)
-  - [ ] No navegador: nome repetido na mesma categoria aparece no campo do nome; excluir um item pede confirmação
-  - [ ] No navegador, como equipe (`staff`): lista, item e opções somente leitura
-  - [ ] Olhar a lista de itens com a página aberta em duas abas (excluir um item numa aba e abrir o item na outra mostra "não encontrado")
-  - [ ] Commit da tela de itens
+- [x] **Dia 14 (qui):** tela de itens (formulário, validação, opções)
+  - [x] Sem dependência nova neste dia: `npm test` (260 testes), `lint`, `typecheck` e `build`
+  - [x] `npm run smoke:dev` e `npm run smoke:prod` passam (com `SMOKE_*` abrem `/itens`, `/itens/novo` e a edição de um item, se a cafeteria tiver algum)
+  - [x] No navegador, como dono: criar um item com preço `9,50` e ver `R$ 9,50` na lista; editar só o preço e salvar; salvar de novo sem mudar nada (avisa que não há alteração)
+  - [x] No navegador: adicionar um tamanho (`Grande`, acréscimo `4`) e um adicional (`Chantilly`, `2,00`); editar o acréscimo; excluir uma opção
+  - [x] No navegador: testar preços `12,5`, `1.234,56`, `12.50`, `abc`, `12,345` e `100000,01` (os três últimos devem ser recusados com mensagem)
+  - [x] No navegador: nome repetido na mesma categoria aparece no campo do nome; excluir um item pede confirmação
+  - [x] No navegador, como equipe (`staff`): lista, item e opções somente leitura
+  - [x] Olhar a lista de itens com a página aberta em duas abas (excluir um item numa aba e abrir o item na outra mostra "não encontrado")
+  - [x] Commit da tela de itens
 - [ ] **Dia 15 (sex):** upload de imagem com URL pré-assinada (MinIO local, R2 em produção)
+  - [ ] Trocar MinIO por **SeaweedFS** (o MinIO comunitário foi arquivado): `docker compose up -d db storage` e `cd api && python -m app.storage_init`
+  - [ ] `alembic upgrade head` aplica a `0006` (`image_key`) e `alembic check` não acusa diferenças
+  - [ ] `pytest` passa (305 testes, com o SeaweedFS no ar; sem ele, os testes contra o S3 são pulados)
+  - [ ] `npm test` (269), `lint`, `typecheck`, `build`; `api:check` em dia (`npm run api:generate` após mudar a API)
+  - [ ] No navegador, como dono: adicionar foto a um item, ver a miniatura na lista, trocar e remover; uma imagem de 3 MB ou um `.gif` é recusada antes de enviar
+  - [ ] Commit com `storage.py`, `services/images.py`, a migration `0006`, o `docker-compose.yml` com o serviço `storage`, e o frontend
 
 ## Semana 4 — Cardápio público
 

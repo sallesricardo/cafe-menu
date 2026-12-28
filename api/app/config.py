@@ -24,6 +24,16 @@ class Settings(BaseSettings):
         3  # cafeterias que um mesmo usuário pode criar (evita acúmulo de slugs)
     )
 
+    # Armazenamento de imagens compatível com S3 (SeaweedFS em dev, Cloudflare R2 em produção)
+    s3_endpoint: str = "http://localhost:8333"  # usado pela API e nas URLs de upload (o navegador precisa alcançar)
+    s3_region: str = "us-east-1"  # no R2: "auto"
+    s3_access_key: str = "cafe_access"
+    s3_secret_key: str = "cafe_secret_dev"
+    s3_bucket: str = "cafe-menu"
+    s3_public_url: str = "http://localhost:8333/cafe-menu"  # base pública de leitura das imagens
+    web_origin: str = "http://localhost:3000"  # única origem liberada no CORS do bucket
+    max_image_bytes: int = 2 * 1024 * 1024
+
     @model_validator(mode="after")
     def _check_production_security(self) -> "Settings":
         if self.environment == "prod":
@@ -31,6 +41,8 @@ class Settings(BaseSettings):
                 raise ValueError("JWT_SECRET precisa ser definido (32+ caracteres) em produção")
             if not self.cookie_secure:
                 raise ValueError("COOKIE_SECURE precisa ser true em produção")
+            if self.s3_secret_key == "cafe_secret_dev":
+                raise ValueError("S3_SECRET_KEY precisa ser definido em produção")
         return self
 
     def _url(self, user: str, password: str) -> URL:

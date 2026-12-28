@@ -176,6 +176,9 @@ Erros inesperados viram um `500 internal_error` genérico; o detalhe vai só par
 | 409 | `category_name_taken`, `item_name_taken`, `option_name_taken` | nome repetido no mesmo contexto |
 | 409 | `category_not_empty` | categoria ainda tem itens |
 | 409 | `option_limit_reached` | limite de opções por item |
+| 422 | `invalid_image` | chave de outro item ou cafeteria, ou arquivo que não é JPEG/PNG/WebP válido |
+| 422 | `image_not_uploaded` | confirmação de um arquivo que não chegou ao armazenamento |
+| 503 | `storage_unavailable` | armazenamento de imagens fora do ar |
 | 422 | `validation_error` | corpo, query ou caminho inválidos (veja `fields`) |
 | 422 | `slug_reserved` | endereço reservado pelo sistema |
 | 422 | `invalid_order` | a lista de reordenação não tem exatamente todos os ids |
@@ -221,3 +224,22 @@ cd web && cp .env.example .env.local && npm install && npm run dev
 Mudou uma rota ou schema da API? Rode `npm run api:generate` em `web/` e faça commit de `openapi.json` e `src/lib/api/schema.d.ts`.
 
 Telas: `/login`, `/cadastro`, `/painel` e `/painel/[slug]` (troca de cafeteria no cabeçalho). Proteção do painel: [ADR-004](docs/adr/0004-sessao-e-protecao-do-painel.md). Antes de commitar o frontend: `npm run lint && npm run typecheck && npm test && npm run smoke:dev && npm run smoke:prod`.
+
+## Imagens dos itens
+
+Armazenamento compatível com S3: **SeaweedFS** em desenvolvimento e **Cloudflare R2** em produção (o repositório comunitário do MinIO foi arquivado).
+
+```bash
+docker compose up -d db storage
+cd api && python -m app.storage_init    # cria o bucket e libera CORS só para o frontend (uma vez)
+```
+
+O navegador envia o arquivo **direto ao armazenamento**; a API não recebe os bytes:
+
+1. `POST /admin/{slug}/items/{id}/image/upload-url` com `content_type` e `size` devolve uma URL assinada por 5 minutos (tipo e tamanho fazem parte da assinatura);
+2. o navegador faz `PUT` do arquivo nessa URL;
+3. `PUT /admin/{slug}/items/{id}/image` com a `key`: a API confere chave, tamanho, tipo e os primeiros bytes, associa ao item e apaga a imagem anterior.
+
+Limites: JPEG, PNG ou WebP, até 2 MB. A chave começa por `tenants/<id>/items/<id>/`; a leitura é pública (é o cardápio), sem listagem nem escrita anônima.
+Uploads nunca confirmados ficam órfãos no bucket: em produção, configure uma regra de limpeza.
+No R2 use `S3_REGION=auto`, `S3_ENDPOINT` da conta, `S3_PUBLIC_URL` do domínio público do bucket e `WEB_ORIGIN` do site.

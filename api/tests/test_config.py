@@ -35,7 +35,9 @@ def test_production_refuses_unsafe_settings(kwargs, message):
 
 
 def test_production_accepts_strong_secret_and_secure_cookie():
-    s = settings(environment="prod", jwt_secret=STRONG, cookie_secure=True)
+    s = settings(
+        environment="prod", jwt_secret=STRONG, cookie_secure=True, s3_secret_key="outro-segredo"
+    )
     assert s.environment == "prod"
 
 
@@ -54,3 +56,8 @@ def test_database_urls_escape_special_characters_in_passwords():
 
 def test_default_sessionmaker_is_the_module_level_one():
     assert get_sessionmaker() is SessionLocal
+
+
+def test_production_refuses_the_default_storage_secret():
+    with pytest.raises(ValidationError, match="S3_SECRET_KEY"):
+        settings(environment="prod", jwt_secret=STRONG, cookie_secure=True)

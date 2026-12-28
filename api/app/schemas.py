@@ -1,9 +1,19 @@
 import uuid
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
+from app.config import settings
 from app.models import MAX_PRICE_CENTS
+from app.storage import public_url
 
 
 class CategoryOut(BaseModel):
@@ -166,6 +176,12 @@ class ItemOut(BaseModel):
     price_cents: int
     position: int
     options: list[OptionOut]
+    image_key: str | None = Field(default=None, exclude=True)  # interno: a API expõe só a URL
+
+    @computed_field
+    @property
+    def image_url(self) -> str | None:
+        return public_url(self.image_key) if self.image_key else None
 
 
 class ItemOrderIn(BaseModel):
@@ -188,3 +204,20 @@ class ErrorBody(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorBody
+
+
+class ImageUploadIn(BaseModel):
+    content_type: Literal["image/jpeg", "image/png", "image/webp"]
+    size: int = Field(gt=0, le=settings.max_image_bytes)
+
+
+class ImageUploadOut(BaseModel):
+    key: str
+    url: str  # enviar o arquivo com PUT para cá
+    headers: dict[str, str]
+    expires_in: int
+
+
+class ImageConfirmIn(BaseModel):
+    # só caracteres de chave gerada pela API: nada de "..", barras duplas ou espaços chega ao armazenamento
+    key: str = Field(max_length=200, pattern=r"^[A-Za-z0-9/._-]+$")

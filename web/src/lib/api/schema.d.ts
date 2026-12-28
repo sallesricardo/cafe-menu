@@ -185,6 +185,47 @@ export interface paths {
         patch: operations["update_item_admin__slug__items__item_id__patch"];
         trace?: never;
     };
+    "/admin/{slug}/items/{item_id}/image/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Image Upload
+         * @description Passo 1: URL para o navegador enviar o arquivo direto ao armazenamento.
+         */
+        post: operations["create_image_upload_admin__slug__items__item_id__image_upload_url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/{slug}/items/{item_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirm Image
+         * @description Passo 2: confere o arquivo enviado e o associa ao item (a imagem anterior é apagada).
+         */
+        put: operations["confirm_image_admin__slug__items__item_id__image_put"];
+        post?: never;
+        /** Delete Image */
+        delete: operations["delete_image_admin__slug__items__item_id__image_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/{slug}/categories/{category_id}/items/order": {
         parameters: {
             query?: never;
@@ -349,6 +390,34 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        /** ImageConfirmIn */
+        ImageConfirmIn: {
+            /** Key */
+            key: string;
+        };
+        /** ImageUploadIn */
+        ImageUploadIn: {
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "image/jpeg" | "image/png" | "image/webp";
+            /** Size */
+            size: number;
+        };
+        /** ImageUploadOut */
+        ImageUploadOut: {
+            /** Key */
+            key: string;
+            /** Url */
+            url: string;
+            /** Headers */
+            headers: {
+                [key: string]: string;
+            };
+            /** Expires In */
+            expires_in: number;
+        };
         /** ItemCreate */
         ItemCreate: {
             /**
@@ -390,6 +459,8 @@ export interface components {
             position: number;
             /** Options */
             options: components["schemas"]["OptionOut"][];
+            /** Image Url */
+            readonly image_url: string | null;
         };
         /** ItemUpdate */
         ItemUpdate: {
@@ -1150,6 +1221,135 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ItemOut"];
                 };
+            };
+            /** @description Dados inválidos (veja `error.fields`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Qualquer outro erro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_image_upload_admin__slug__items__item_id__image_upload_url_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageUploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadOut"];
+                };
+            };
+            /** @description Dados inválidos (veja `error.fields`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Qualquer outro erro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirm_image_admin__slug__items__item_id__image_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Dados inválidos (veja `error.fields`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Qualquer outro erro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_image_admin__slug__items__item_id__image_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Dados inválidos (veja `error.fields`) */
             422: {

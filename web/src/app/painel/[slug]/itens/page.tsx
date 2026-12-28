@@ -116,6 +116,10 @@ async function ItemsContent({ params }: { params: Promise<{ slug: string }> }) {
                       href={`/painel/${slug}/itens/${item.id}`}
                       className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3 transition-colors hover:bg-accent"
                     >
+                      {item.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- miniatura do armazenamento
+                        <img src={item.image_url} alt="" className="size-12 shrink-0 rounded-md object-cover" />
+                      ) : null}
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{item.name}</span>
                         <span className="block text-sm text-muted-foreground">{summarizeOptions(item.options)}</span>

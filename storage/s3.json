@@ -1,0 +1,10 @@
+{
+  "identities": [
+    {
+      "name": "api",
+      "credentials": [{ "accessKey": "cafe_access", "secretKey": "cafe_secret_dev" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    { "name": "anonymous", "actions": ["Read:cafe-menu"] }
+  ]
+}

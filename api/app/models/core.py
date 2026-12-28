@@ -134,6 +134,7 @@ class Item(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
     name: Mapped[str]
     description: Mapped[str | None]
     price_cents: Mapped[int]
+    image_key: Mapped[str | None]  # caminho do objeto no armazenamento (não é a URL)
     position: Mapped[int] = mapped_column(default=0, server_default="0")
 
     options: Mapped[list["ItemOption"]] = relationship(

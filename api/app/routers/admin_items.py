@@ -1,6 +1,7 @@
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +12,9 @@ from app.errors import AppError
 from app.models import Category, Item, ItemOption
 from app.pagination import Page, Pagination
 from app.schemas import (
+    ImageConfirmIn,
+    ImageUploadIn,
+    ImageUploadOut,
     ItemCreate,
     ItemOrderIn,
     ItemOut,
@@ -19,6 +23,10 @@ from app.schemas import (
     OptionOut,
     OptionUpdate,
 )
+from app.services import images
+from app.storage import UPLOAD_EXPIRES_SECONDS, Storage, get_storage
+
+StorageDep = Annotated[Storage, Depends(get_storage)]
 
 router = APIRouter(prefix="/admin/{slug}", tags=["painel: itens"])
 
@@ -137,10 +145,55 @@ async def update_item(item_id: uuid.UUID, body: ItemUpdate, access: Manager):
 
 
 @router.delete("/items/{item_id}", status_code=204)
-async def delete_item(item_id: uuid.UUID, access: Manager):
+async def delete_item(item_id: uuid.UUID, access: Manager, storage: StorageDep):
     item = await _item_or_404(access.session, item_id)
+    image_key = item.image_key
     await access.session.delete(item)  # as opções saem junto
+    await access.session.commit()  # só apaga o arquivo depois de o banco confirmar
+    await images.discard(storage, image_key)
+    return Response(status_code=204)
+
+
+# ------------------------------------------------------------------ imagem
+
+
+@router.post("/items/{item_id}/image/upload-url", response_model=ImageUploadOut)
+async def create_image_upload(
+    item_id: uuid.UUID, body: ImageUploadIn, access: Manager, storage: StorageDep
+):
+    """Passo 1: URL para o navegador enviar o arquivo direto ao armazenamento."""
+    item = await _item_or_404(access.session, item_id)
+    key = images.new_key(access.tenant.id, item.id, body.content_type)
+    return ImageUploadOut(
+        key=key,
+        url=storage.presign_put(key, body.content_type, body.size),
+        headers={"Content-Type": body.content_type},
+        expires_in=UPLOAD_EXPIRES_SECONDS,
+    )
+
+
+@router.put("/items/{item_id}/image", response_model=ItemOut)
+async def confirm_image(
+    item_id: uuid.UUID, body: ImageConfirmIn, access: Manager, storage: StorageDep
+):
+    """Passo 2: confere o arquivo enviado e o associa ao item (a imagem anterior é apagada)."""
+    item = await _item_or_404(access.session, item_id)
+    await images.check_upload(storage, access.tenant.id, item.id, body.key)
+    previous = item.image_key
+    item.image_key = body.key
     await access.session.flush()
+    await access.session.commit()
+    if previous != body.key:
+        await images.discard(storage, previous)
+    return item
+
+
+@router.delete("/items/{item_id}/image", status_code=204)
+async def delete_image(item_id: uuid.UUID, access: Manager, storage: StorageDep):
+    item = await _item_or_404(access.session, item_id)
+    previous, item.image_key = item.image_key, None
+    await access.session.commit()
+    await images.discard(storage, previous)
     return Response(status_code=204)
 
 

@@ -19,7 +19,7 @@ const CATEGORIES = [
   { id: "c1", name: "Cafés" },
   { id: "c2", name: "Doces" },
 ];
-const ITEM: Item = { id: "i1", category_id: "c1", name: "Latte", description: "Com leite", price_cents: 1000, position: 0, options: [] };
+const ITEM: Item = { id: "i1", category_id: "c1", name: "Latte", description: "Com leite", price_cents: 1000, position: 0, options: [], image_url: null };
 const LIST = `/painel/${SLUG}/itens`;
 
 beforeEach(() => vi.clearAllMocks());
