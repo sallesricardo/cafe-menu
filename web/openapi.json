@@ -1429,6 +1429,59 @@
         }
       }
     },
+    "/t/{slug}/menu": {
+      "get": {
+        "tags": [
+          "cardápio público"
+        ],
+        "summary": "Get Menu",
+        "description": "Cardápio inteiro em uma resposta: categorias, itens, opções e imagens, na ordem de exibição.",
+        "operationId": "get_menu_t__slug__menu_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (veja `error.fields`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Qualquer outro erro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -1998,6 +2051,116 @@
           "role"
         ],
         "title": "MembershipOut"
+      },
+      "MenuCategoryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MenuItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "items"
+        ],
+        "title": "MenuCategoryOut"
+      },
+      "MenuItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price_cents",
+          "options",
+          "image_url"
+        ],
+        "title": "MenuItemOut",
+        "description": "Item do cardápio público: sem id interno de categoria, sem campos de administração."
+      },
+      "MenuOut": {
+        "properties": {
+          "cafe": {
+            "type": "string",
+            "title": "Cafe"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/MenuCategoryOut"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cafe",
+          "slug",
+          "categories"
+        ],
+        "title": "MenuOut"
       },
       "OptionCreate": {
         "properties": {

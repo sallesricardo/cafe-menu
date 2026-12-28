@@ -38,6 +38,12 @@ async def auth_context(
         await bind_user(session, user.id)
         yield AuthContext(session=session, user=user)
         await session.commit()
+        slug = session.info.pop("menu_changed_slug", None)
+        if slug:  # só agora os dados estão salvos: é seguro avisar o frontend
+            from app.main import background_tasks
+            from app.services.revalidate import schedule_menu_revalidation
+
+            schedule_menu_revalidation(background_tasks, slug)
 
 
 CurrentUser = Annotated[AuthContext, Depends(auth_context)]

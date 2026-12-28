@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.access import Manager, Member
+from app.access import Manager, Member, menu_changed
 from app.errors import AppError
 from app.models import Category
 from app.schemas import CategoryCreate, CategoryOrderIn, CategoryOut, CategoryUpdate
@@ -44,6 +44,7 @@ async def create_category(body: CategoryCreate, access: Manager):
         raise AppError(
             409, "category_name_taken", "Já existe uma categoria com esse nome"
         ) from None
+    await menu_changed(access)
     return category
 
 
@@ -62,6 +63,7 @@ async def reorder_categories(body: CategoryOrderIn, access: Manager):
     for position, category_id in enumerate(body.ids):
         by_id[category_id].position = position
     await access.session.flush()
+    await menu_changed(access)
     return [by_id[i] for i in body.ids]
 
 
@@ -75,6 +77,7 @@ async def rename_category(category_id: uuid.UUID, body: CategoryUpdate, access: 
         raise AppError(
             409, "category_name_taken", "Já existe uma categoria com esse nome"
         ) from None
+    await menu_changed(access)
     return category
 
 
@@ -88,4 +91,5 @@ async def delete_category(category_id: uuid.UUID, access: Manager):
         raise AppError(
             409, "category_not_empty", "A categoria ainda tem itens: mova ou exclua os itens antes"
         ) from None
+    await menu_changed(access)
     return Response(status_code=204)

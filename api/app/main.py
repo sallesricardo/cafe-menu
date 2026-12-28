@@ -7,6 +7,8 @@ from app.errors import install_error_handlers, request_id_middleware
 from app.routers import admin_categories, admin_items, auth, public, tenants
 from app.schemas import ErrorResponse
 
+background_tasks: set = set()  # referências às revalidações em andamento
+
 app = FastAPI(
     title="Cafe Menu API",
     version="0.1.0",

@@ -298,6 +298,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/t/{slug}/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Menu
+         * @description Cardápio inteiro em uma resposta: categorias, itens, opções e imagens, na ordem de exibição.
+         */
+        get: operations["get_menu_t__slug__menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -510,6 +530,48 @@ export interface components {
             name: string;
             /** Role */
             role: string;
+        };
+        /** MenuCategoryOut */
+        MenuCategoryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["MenuItemOut"][];
+        };
+        /**
+         * MenuItemOut
+         * @description Item do cardápio público: sem id interno de categoria, sem campos de administração.
+         */
+        MenuItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Price Cents */
+            price_cents: number;
+            /** Options */
+            options: components["schemas"]["OptionOut"][];
+            /** Image Url */
+            image_url: string | null;
+        };
+        /** MenuOut */
+        MenuOut: {
+            /** Cafe */
+            cafe: string;
+            /** Slug */
+            slug: string;
+            /** Categories */
+            categories: components["schemas"]["MenuCategoryOut"][];
         };
         /** OptionCreate */
         OptionCreate: {
@@ -1565,6 +1627,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+            /** @description Dados inválidos (veja `error.fields`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Qualquer outro erro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_menu_t__slug__menu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuOut"];
                 };
             };
             /** @description Dados inválidos (veja `error.fields`) */

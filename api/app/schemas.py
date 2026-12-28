@@ -221,3 +221,30 @@ class ImageUploadOut(BaseModel):
 class ImageConfirmIn(BaseModel):
     # só caracteres de chave gerada pela API: nada de "..", barras duplas ou espaços chega ao armazenamento
     key: str = Field(max_length=200, pattern=r"^[A-Za-z0-9/._-]+$")
+
+
+class MenuItemOut(BaseModel):
+    """Item do cardápio público: sem id interno de categoria, sem campos de administração."""
+
+    id: uuid.UUID
+    name: str
+    description: str | None
+    price_cents: int
+    options: list[OptionOut]
+    image_url: str | None
+
+    @staticmethod
+    def image_url_for(key: str | None) -> str | None:
+        return public_url(key) if key else None
+
+
+class MenuCategoryOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    items: list[MenuItemOut]
+
+
+class MenuOut(BaseModel):
+    cafe: str  # nome da cafeteria
+    slug: str
+    categories: list[MenuCategoryOut]

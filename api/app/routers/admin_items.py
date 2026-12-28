@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.access import Manager, Member
+from app.access import Manager, Member, menu_changed
 from app.errors import AppError
 from app.models import Category, Item, ItemOption
 from app.pagination import Page, Pagination
@@ -115,6 +115,7 @@ async def create_item(body: ItemCreate, access: Manager):
     await _flush_or_409(
         session, "item_name_taken", "Já existe um item com esse nome nesta categoria"
     )
+    await menu_changed(access)
     return item
 
 
@@ -141,6 +142,7 @@ async def update_item(item_id: uuid.UUID, body: ItemUpdate, access: Manager):
     await _flush_or_409(
         session, "item_name_taken", "Já existe um item com esse nome nesta categoria"
     )
+    await menu_changed(access)
     return item
 
 
@@ -151,6 +153,7 @@ async def delete_item(item_id: uuid.UUID, access: Manager, storage: StorageDep):
     await access.session.delete(item)  # as opções saem junto
     await access.session.commit()  # só apaga o arquivo depois de o banco confirmar
     await images.discard(storage, image_key)
+    await menu_changed(access)
     return Response(status_code=204)
 
 
@@ -185,6 +188,7 @@ async def confirm_image(
     await access.session.commit()
     if previous != body.key:
         await images.discard(storage, previous)
+    await menu_changed(access)
     return item
 
 
@@ -194,6 +198,7 @@ async def delete_image(item_id: uuid.UUID, access: Manager, storage: StorageDep)
     previous, item.image_key = item.image_key, None
     await access.session.commit()
     await images.discard(storage, previous)
+    await menu_changed(access)
     return Response(status_code=204)
 
 
@@ -215,6 +220,7 @@ async def reorder_items(category_id: uuid.UUID, body: ItemOrderIn, access: Manag
     for position, item_id in enumerate(body.ids):
         by_id[item_id].position = position
     await session.flush()
+    await menu_changed(access)
     return [by_id[i] for i in body.ids]
 
 
@@ -243,6 +249,7 @@ async def add_option(item_id: uuid.UUID, body: OptionCreate, access: Manager):
     await _flush_or_409(
         session, "option_name_taken", "Já existe uma opção com esse nome neste item"
     )
+    await menu_changed(access)
     return option
 
 
@@ -256,6 +263,7 @@ async def update_option(
     await _flush_or_409(
         access.session, "option_name_taken", "Já existe uma opção com esse nome neste item"
     )
+    await menu_changed(access)
     return option
 
 
@@ -264,4 +272,5 @@ async def delete_option(item_id: uuid.UUID, option_id: uuid.UUID, access: Manage
     option = await _option_or_404(access.session, item_id, option_id)
     await access.session.delete(option)
     await access.session.flush()
+    await menu_changed(access)
     return Response(status_code=204)

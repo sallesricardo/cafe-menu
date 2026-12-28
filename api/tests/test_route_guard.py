@@ -19,6 +19,7 @@ PUBLIC = {
     ("POST", "/auth/login"),
     ("POST", "/auth/logout"),
     ("GET", "/t/{slug}/categories"),
+    ("GET", "/t/{slug}/menu"),
 }
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 UUID = "00000000-0000-4000-8000-000000000000"

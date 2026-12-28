@@ -63,3 +63,9 @@ def require_role(*allowed: Role):
 Member = Annotated[TenantAccess, Depends(tenant_member)]
 # Quem gerencia o cardápio
 Manager = Annotated[TenantAccess, Depends(require_role(Role.OWNER, Role.ADMIN))]
+
+
+async def menu_changed(access: "TenantAccess") -> None:
+    """Marca que o cardápio desta cafeteria mudou. O aviso ao frontend sai DEPOIS do commit
+    (ver `auth_context`): avisar antes faria o cache ser recriado com dados ainda não salvos."""
+    access.session.info["menu_changed_slug"] = access.tenant.slug

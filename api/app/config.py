@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     s3_public_url: str = "http://localhost:8333/cafe-menu"  # base pública de leitura das imagens
     web_origin: str = "http://localhost:3000"  # única origem liberada no CORS do bucket
     max_image_bytes: int = 2 * 1024 * 1024
+    # Invalidação do cache do cardápio no frontend (vazio = desligado)
+    web_internal_url: str = "http://localhost:3000"
+    revalidate_secret: str = ""
 
     @model_validator(mode="after")
     def _check_production_security(self) -> "Settings":
