@@ -74,7 +74,7 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
   - [x] Commit com `app/access.py` e a migration `0004`
 - [x] **Dia 9 (qui):** CRUD de itens e opções
   - [x] `alembic upgrade head` aplica a `0005` e `alembic check` não acusa diferenças
-  - [x] `pytest` passa (inclui `test_admin_items.py`)
+  - [x] `pytest` passa (inclui `test_items_crud.py`, `test_items_changes.py`, `test_options.py` e `test_items_isolation.py`)
   - [x] No `/docs` (logado): criar um item, adicionar um tamanho e um adicional, ver o item com as opções e tentar excluir a categoria (409)
   - [x] Conferir um preço inválido (`12.5`) dando 422
   - [x] Commit com a migration `0005` e `app/routers/admin_items.py`

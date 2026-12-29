@@ -14,7 +14,9 @@
     "api:generate": "npm run api:export && npm run api:types",
     "api:check": "node scripts/api-types.mjs --check",
     "smoke:dev": "node scripts/smoke.mjs",
-    "smoke:prod": "next build && node scripts/smoke.mjs --prod"
+    "smoke:prod": "next build && node scripts/smoke.mjs --prod",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -46,6 +48,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

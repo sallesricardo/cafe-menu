@@ -15,15 +15,15 @@ O navegador chama `/api/...` e o Next repassa para a API (`rewrites` em `next.co
 
 ## Scripts
 
-| Comando | O que faz |
-| --- | --- |
-| `npm run dev` / `build` / `start` | desenvolvimento, build e servidor de produção |
-| `npm run lint` · `typecheck` · `test` | ESLint, `next typegen && tsc --noEmit` (o `typegen` gera os tipos de rotas, como `LayoutProps`, que só existiriam depois de um build) e Vitest |
-| `npm run smoke:dev` | sobe o `next dev`, abre as rotas e **falha se o log tiver erro**. Pega o que só o modo dev valida (a validação "instant" do Cache Components: `Date.now()` instável, segmento descartado) |
-| `npm run smoke:prod` | `next build` + `next start` e as mesmas verificações. Pega o que só existe no build: por exemplo, um formulário que sai **vazio** no HTML do servidor |
-| `npm run api:generate` | exporta o OpenAPI da API (`openapi.json`) e gera `src/lib/api/schema.d.ts` |
-| `npm run api:types` | só regenera os tipos a partir do `openapi.json` atual |
-| `npm run api:check` | falha se `schema.d.ts` estiver desatualizado (para o CI) |
+| Comando                               | O que faz                                                                                                                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev` / `build` / `start`     | desenvolvimento, build e servidor de produção                                                                                                                                             |
+| `npm run lint` · `typecheck` · `test` | ESLint, `next typegen && tsc --noEmit` (o `typegen` gera os tipos de rotas, como `LayoutProps`, que só existiriam depois de um build) e Vitest                                            |
+| `npm run smoke:dev`                   | sobe o `next dev`, abre as rotas e **falha se o log tiver erro**. Pega o que só o modo dev valida (a validação "instant" do Cache Components: `Date.now()` instável, segmento descartado) |
+| `npm run smoke:prod`                  | `next build` + `next start` e as mesmas verificações. Pega o que só existe no build: por exemplo, um formulário que sai **vazio** no HTML do servidor                                     |
+| `npm run api:generate`                | exporta o OpenAPI da API (`openapi.json`) e gera `src/lib/api/schema.d.ts`                                                                                                                |
+| `npm run api:types`                   | só regenera os tipos a partir do `openapi.json` atual                                                                                                                                     |
+| `npm run api:check`                   | falha se `schema.d.ts` estiver desatualizado (para o CI)                                                                                                                                  |
 
 Os dois smokes se complementam: um defeito de cada tipo passa despercebido no outro (medido). Rode ambos antes de commitar o frontend.
 Sem argumentos testam só as rotas públicas e a barreira do painel. Para cobrir o painel logado, informe um usuário já cadastrado (com a API no ar):
@@ -40,17 +40,17 @@ Se a máquina for lenta, aumente a espera pela validação do modo dev com `SMOK
 
 ## Rotas
 
-| Rota | O que é |
-| --- | --- |
-| `/` | apresentação, com o estado da API |
-| `/login` | entrar (`?next=` volta ao destino; `?expired=1` avisa que a sessão expirou) |
-| `/cadastro` | criar conta, com a primeira cafeteria opcional; já entra no painel |
-| `/painel` | uma cafeteria: abre direto; várias: lista para escolher; nenhuma: pede para criar a primeira |
-| `/painel/[slug]` | painel da cafeteria (o seletor do cabeçalho troca de cafeteria) |
-| `/painel/[slug]/categorias` | listar, criar, renomear, excluir e reordenar categorias (equipe só vê) |
-| `/painel/[slug]/itens` | itens agrupados por categoria, com preço e resumo das opções |
-| `/painel/[slug]/itens/novo` | criar item (`?categoria=<id>` já escolhe a categoria) |
-| `/painel/[slug]/itens/[id]` | editar o item, gerenciar tamanhos e adicionais e excluir |
+| Rota                        | O que é                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                         | apresentação, com o estado da API                                                            |
+| `/login`                    | entrar (`?next=` volta ao destino; `?expired=1` avisa que a sessão expirou)                  |
+| `/cadastro`                 | criar conta, com a primeira cafeteria opcional; já entra no painel                           |
+| `/painel`                   | uma cafeteria: abre direto; várias: lista para escolher; nenhuma: pede para criar a primeira |
+| `/painel/[slug]`            | painel da cafeteria (o seletor do cabeçalho troca de cafeteria)                              |
+| `/painel/[slug]/categorias` | listar, criar, renomear, excluir e reordenar categorias (equipe só vê)                       |
+| `/painel/[slug]/itens`      | itens agrupados por categoria, com preço e resumo das opções                                 |
+| `/painel/[slug]/itens/novo` | criar item (`?categoria=<id>` já escolhe a categoria)                                        |
+| `/painel/[slug]/itens/[id]` | editar o item, gerenciar tamanhos e adicionais e excluir                                     |
 
 Proteção do painel e decisões (proxy otimista, `getMe()`, sessão expirada): [ADR-004](../docs/adr/0004-sessao-e-protecao-do-painel.md).
 **Regra para páginas novas do painel:** `const me = await getMe(); if (!me) return null;` (ver o ADR).
@@ -115,7 +115,7 @@ Os códigos de erro estão na tabela do README da raiz.
 ## Componentes
 
 `src/components/ui/` tem `button`, `input`, `label`, `card` e `alert` no formato do shadcn/ui (estilo
-*new-york*, `components.json` na raiz). Para adicionar outros: `npx shadcn@latest add dialog`.
+_new-york_, `components.json` na raiz). Para adicionar outros: `npx shadcn@latest add dialog`.
 
 > `AGENTS.md` foi gerado pelo `create-next-app`; é um arquivo de instruções para agentes de IA que o `next dev`
 > recria. Manter ou remover é escolha do projeto.

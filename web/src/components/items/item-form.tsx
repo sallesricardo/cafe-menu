@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { useItemImage } from "./use-item-image";
 import { FormAlert } from "@/components/form-alert";
 import { FormField, FormSelect, FormTextarea } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,7 +17,6 @@ import { localizedFieldMessages } from "@/lib/field-messages";
 import { toApiError } from "@/lib/form-errors";
 import type { CategoryRef, Item } from "@/lib/items";
 import { centsToInput, parsePrice } from "@/lib/money";
-import { checkImageFile } from "@/lib/item-image";
 import { ItemImage } from "@/components/items/item-image";
 
 type ItemUpdate = components["schemas"]["ItemUpdate"];
@@ -52,13 +52,19 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [imageUrl, setImageUrl] = useState<string | null>(item?.image_url ?? null);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [imageBusy, setImageBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const listUrl = `/painel/${slug}/itens`;
   const busy = pending || deleting;
+
+  const image = useItemImage({
+    slug,
+    itemId: current?.id ?? null,
+    initialUrl: item?.image_url ?? null,
+    onUpdated: setCurrent,
+    onMessage: setSaved,
+    onUnauthenticated: () => router.replace("/login?expired=1"),
+  });
 
   function applyServerError(caught: unknown) {
     const err = toApiError(caught);
@@ -158,71 +164,16 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
     router.refresh();
   }
 
-  /** Envio direto ao armazenamento em duas etapas: pede a URL, envia o arquivo e confirma na API. */
-  async function onImageChosen(file: File) {
-    if (!current || imageBusy) return;
-    const problem = checkImageFile(file);
-    setImageError(problem);
-    if (problem) return;
-    setImageBusy(true);
-    try {
-      const ticket = await unwrap(
-        api.POST("/admin/{slug}/items/{item_id}/image/upload-url", {
-          params: { path: { slug, item_id: current.id } },
-          body: { content_type: file.type as "image/jpeg" | "image/png" | "image/webp", size: file.size },
-        }),
-      );
-      const sent = await fetch(ticket.url, { method: "PUT", headers: ticket.headers, body: file });
-      if (!sent.ok) throw new Error("upload");
-      const updated = await unwrap(
-        api.PUT("/admin/{slug}/items/{item_id}/image", {
-          params: { path: { slug, item_id: current.id } },
-          body: { key: ticket.key },
-        }),
-      );
-      setCurrent(updated);
-      setImageUrl(updated.image_url ?? null);
-      setSaved("Imagem atualizada.");
-    } catch (caught) {
-      if (caught instanceof Error && caught.message === "upload") {
-        setImageError("Não foi possível enviar a imagem. Tente de novo.");
-      } else {
-        const err = toApiError(caught);
-        if (err.is("unauthenticated")) router.replace("/login?expired=1");
-        setImageError(err.message);
-      }
-    } finally {
-      setImageBusy(false);
-    }
-  }
-
-  async function onImageRemoved() {
-    if (!current || imageBusy) return;
-    setImageBusy(true);
-    setImageError(null);
-    try {
-      await unwrap(
-        api.DELETE("/admin/{slug}/items/{item_id}/image", { params: { path: { slug, item_id: current.id } } }),
-      );
-      setImageUrl(null);
-      setSaved("Imagem removida.");
-    } catch (caught) {
-      setImageError(toApiError(caught).message);
-    } finally {
-      setImageBusy(false);
-    }
-  }
-
   return (
     <div className="grid gap-6">
       {current ? (
         <ItemImage
-          url={imageUrl}
+          url={image.imageUrl}
           name={current.name}
-          busy={imageBusy}
-          error={imageError}
-          onChoose={onImageChosen}
-          onRemove={onImageRemoved}
+          busy={image.imageBusy}
+          error={image.imageError}
+          onChoose={image.choose}
+          onRemove={image.remove}
         />
       ) : null}
       <form onSubmit={onSubmit} className="grid gap-5" noValidate>
