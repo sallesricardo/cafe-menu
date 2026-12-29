@@ -11,3 +11,12 @@ export function checkImageFile(file: { type: string; size: number }): ImageProbl
   if (file.size > MAX_IMAGE_BYTES) return "A imagem passa de 2 MB; escolha uma menor";
   return null;
 }
+
+/**
+ * Passo 2 do envio direto ao armazenamento: o navegador faz PUT do arquivo na URL assinada.
+ * Lança `Error("upload")` quando o armazenamento recusa (tipo, tamanho ou assinatura).
+ */
+export async function uploadToStorage(url: string, headers: Record<string, string>, file: Blob): Promise<void> {
+  const sent = await fetch(url, { method: "PUT", headers, body: file });
+  if (!sent.ok) throw new Error("upload");
+}

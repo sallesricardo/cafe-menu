@@ -4,7 +4,7 @@ import { api } from "@/lib/api/client";
 import { toApiError } from "@/lib/form-errors";
 import { unwrap } from "@/lib/api/unwrap";
 import type { Item } from "@/lib/items";
-import { checkImageFile } from "@/lib/item-image";
+import { checkImageFile, uploadToStorage } from "@/lib/item-image";
 
 type Options = {
   slug: string;
@@ -41,8 +41,7 @@ export function useItemImage({ slug, itemId, initialUrl, onUpdated, onMessage, o
           body: { content_type: file.type as "image/jpeg" | "image/png" | "image/webp", size: file.size },
         }),
       );
-      const sent = await fetch(ticket.url, { method: "PUT", headers: ticket.headers, body: file });
-      if (!sent.ok) throw new Error("upload");
+      await uploadToStorage(ticket.url, ticket.headers, file);
       const updated = await unwrap(
         api.PUT("/admin/{slug}/items/{item_id}/image", {
           params: { path: { slug, item_id: itemId } },

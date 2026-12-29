@@ -223,6 +223,28 @@ class ImageConfirmIn(BaseModel):
     key: str = Field(max_length=200, pattern=r"^[A-Za-z0-9/._-]+$")
 
 
+HEX_COLOR_PATTERN = r"^#[0-9a-fA-F]{6}$"
+
+
+class BrandingIn(BaseModel):
+    """Cor principal da cafeteria. Enviar `null` volta ao padrão do sistema."""
+
+    primary_color: str | None = Field(default=None, pattern=HEX_COLOR_PATTERN)
+
+    @field_validator("primary_color")
+    @classmethod
+    def _lowercase(cls, value: str | None) -> str | None:
+        return value.lower() if value else None
+
+
+class BrandingOut(BaseModel):
+    """Aparência pública: cor e URLs de logo e capa (None quando não há imagem)."""
+
+    primary_color: str | None
+    logo_url: str | None
+    cover_url: str | None
+
+
 class MenuItemOut(BaseModel):
     """Item do cardápio público: sem id interno de categoria, sem campos de administração."""
 
@@ -247,4 +269,5 @@ class MenuCategoryOut(BaseModel):
 class MenuOut(BaseModel):
     cafe: str  # nome da cafeteria
     slug: str
+    theme: BrandingOut
     categories: list[MenuCategoryOut]

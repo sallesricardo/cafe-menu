@@ -31,10 +31,18 @@ class Tenant(UUIDPrimaryKey, Timestamps, Base):
             r"slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND char_length(slug) BETWEEN 3 AND 63",
             name="slug_format",
         ),
+        CheckConstraint(
+            r"theme_color IS NULL OR theme_color ~ '^#[0-9a-f]{6}$'",
+            name="theme_color_format",
+        ),
     )
 
     slug: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
+    # Marca da cafeteria (Dia 18): cor principal em #rrggbb, e chaves de logo e capa no armazenamento
+    theme_color: Mapped[str | None]
+    logo_key: Mapped[str | None]
+    cover_key: Mapped[str | None]
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="tenant", passive_deletes=True, lazy="raise"

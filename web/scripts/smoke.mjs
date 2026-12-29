@@ -113,6 +113,7 @@ try {
           `/painel/${SMOKE_SLUG}/categorias`,
           `/painel/${SMOKE_SLUG}/itens`,
           `/painel/${SMOKE_SLUG}/itens/novo`,
+          `/painel/${SMOKE_SLUG}/aparencia`,
         );
         // a edição de um item só pode ser aberta se houver um: pergunta à API (só leitura, nada é criado)
         const list = await fetch(`${BASE}/api/admin/${SMOKE_SLUG}/items?limit=1`, { headers: { cookie } });

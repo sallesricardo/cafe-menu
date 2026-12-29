@@ -80,6 +80,21 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
           </Link>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Aparência</CardTitle>
+          <CardDescription>Cor, logo e capa do cardápio público.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href={`/painel/${slug}/aparencia`}
+            className={buttonVariants({ variant: "outline", className: "self-start" })}
+          >
+            {canManage(membership.role) ? "Gerenciar aparência" : "Ver aparência"}
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }

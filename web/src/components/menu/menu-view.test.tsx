@@ -16,15 +16,25 @@ const item = (id: string, name: string, price: number, description: string | nul
   options: [],
   image_url: null,
 });
+const NO_THEME = { primary_color: null, logo_url: null, cover_url: null };
 const MENU: Menu = {
   cafe: "Café Central",
   slug: "cafe-central",
+  theme: NO_THEME,
   categories: [
     { id: "c1", name: "Cafés", items: [item("1", "Espresso", 800), item("2", "Latte", 1000, "Com leite vaporizado")] },
     { id: "c2", name: "Salgados", items: [item("3", "Pão de queijo", 600, "Mineiro")] },
   ],
 };
 const EMPTY: Menu = { ...MENU, categories: [{ id: "c9", name: "Vazia", items: [] }] };
+const BRANDED: Menu = {
+  ...MENU,
+  theme: {
+    primary_color: "#8b5e3c",
+    logo_url: "http://cdn/logo.png",
+    cover_url: "http://cdn/capa.png",
+  },
+};
 
 const search = (text: string) => screen.getByRole("searchbox", { name: "Buscar no cardápio" });
 const names = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
@@ -106,5 +116,30 @@ describe("MenuView", () => {
     render(<MenuView menu={MENU} />);
     const cafes = screen.getByRole("region", { name: "Cafés" });
     expect(within(cafes).getAllByRole("heading", { level: 3 })).toHaveLength(2);
+  });
+
+  it("sem tema, não aplica cor da marca e não mostra capa nem logo", () => {
+    const { container } = render(<MenuView menu={MENU} />);
+    expect(container.querySelector("main")?.style.getPropertyValue("--brand")).toBe("");
+    expect(screen.queryByAltText(/Capa de|Logo de/)).not.toBeInTheDocument();
+  });
+
+  it("com tema, aplica a cor, mostra capa e logo e colore as categorias", () => {
+    const { container } = render(<MenuView menu={BRANDED} />);
+    const main = container.querySelector("main") as HTMLElement;
+    expect(main.style.getPropertyValue("--brand")).toBe("#8b5e3c");
+    expect(main.style.getPropertyValue("--brand-foreground")).toBe("#ffffff");
+    expect(screen.getByAltText("Capa de Café Central")).toBeInTheDocument();
+    expect(screen.getByAltText("Logo de Café Central")).toBeInTheDocument();
+    const chip = screen.getByRole("link", { name: "Cafés" });
+    expect(chip.className).toContain("bg-[var(--brand)]");
+  });
+
+  it("a capa e a logo são opcionais: só a cor, sem imagens", () => {
+    const { container } = render(
+      <MenuView menu={{ ...BRANDED, theme: { primary_color: "#123456", logo_url: null, cover_url: null } }} />,
+    );
+    expect((container.querySelector("main") as HTMLElement).style.getPropertyValue("--brand")).toBe("#123456");
+    expect(screen.queryByAltText(/Capa de|Logo de/)).not.toBeInTheDocument();
   });
 });

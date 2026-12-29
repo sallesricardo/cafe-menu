@@ -166,7 +166,7 @@ async def create_image_upload(
 ):
     """Passo 1: URL para o navegador enviar o arquivo direto ao armazenamento."""
     item = await _item_or_404(access.session, item_id)
-    key = images.new_key(access.tenant.id, item.id, body.content_type)
+    key = images.new_key(images.item_prefix(access.tenant.id, item.id), body.content_type)
     return ImageUploadOut(
         key=key,
         url=storage.presign_put(key, body.content_type, body.size),
@@ -181,7 +181,7 @@ async def confirm_image(
 ):
     """Passo 2: confere o arquivo enviado e o associa ao item (a imagem anterior é apagada)."""
     item = await _item_or_404(access.session, item_id)
-    await images.check_upload(storage, access.tenant.id, item.id, body.key)
+    await images.check_upload(storage, images.item_prefix(access.tenant.id, item.id), body.key)
     previous = item.image_key
     item.image_key = body.key
     await access.session.flush()

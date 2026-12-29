@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { brandStyle } from "@/lib/brand";
 import { summarizeOptions } from "@/lib/items";
 import type { Menu } from "@/lib/menu";
 import { countItems, filterCategories, normalizeText } from "@/lib/menu-search";
@@ -23,6 +24,8 @@ export function MenuView({ menu }: { menu: Menu }) {
   const shown = useMemo(() => filterCategories(allCategories, query), [allCategories, query]);
 
   const searching = normalizeText(query) !== "";
+  const style = brandStyle(menu.theme.primary_color);
+  const branded = style !== undefined;
   const found = countItems(shown);
   const hasAnything = allCategories.length > 0;
 
@@ -31,8 +34,25 @@ export function MenuView({ menu }: { menu: Menu }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-16">
-      <header className="pb-4 pt-6">
+    <main className="mx-auto w-full max-w-xl px-4 pb-16" style={style}>
+      {menu.theme.cover_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- capa do armazenamento, sem otimizador
+        <img
+          src={menu.theme.cover_url}
+          alt={`Capa de ${menu.cafe}`}
+          className="mt-4 aspect-[16/7] w-full rounded-xl object-cover"
+        />
+      ) : null}
+      {branded ? <div className="mt-4 h-1 rounded-full bg-[var(--brand)]" aria-hidden /> : null}
+      <header className="flex items-center gap-3 pb-4 pt-6">
+        {menu.theme.logo_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- logo do armazenamento, sem otimizador
+          <img
+            src={menu.theme.logo_url}
+            alt={`Logo de ${menu.cafe}`}
+            className="size-14 shrink-0 rounded-full border object-cover"
+          />
+        ) : null}
         <h1 className="text-2xl font-semibold tracking-tight">{menu.cafe}</h1>
       </header>
 
@@ -92,7 +112,9 @@ export function MenuView({ menu }: { menu: Menu }) {
                     <li key={category.id}>
                       <a
                         href={`#c-${category.id}`}
-                        className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm hover:bg-accent"
+                        className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm ${
+                          branded ? "bg-[var(--brand)] text-[var(--brand-foreground)]" : "border hover:bg-accent"
+                        }`}
                       >
                         {category.name}
                       </a>
@@ -114,7 +136,10 @@ export function MenuView({ menu }: { menu: Menu }) {
                   aria-labelledby={`h-${category.id}`}
                   className="scroll-mt-40"
                 >
-                  <h2 id={`h-${category.id}`} className="mb-3 text-lg font-semibold">
+                  <h2
+                    id={`h-${category.id}`}
+                    className={`mb-3 text-lg font-semibold ${branded ? "border-b-2 border-[var(--brand)] pb-1" : ""}`}
+                  >
                     {category.name}
                   </h2>
                   <ul className="grid gap-3">

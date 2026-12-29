@@ -13,8 +13,17 @@ log = logging.getLogger("app")
 EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
-def new_key(tenant_id: uuid.UUID, item_id: uuid.UUID, content_type: str) -> str:
-    return f"tenants/{tenant_id}/items/{item_id}/{uuid.uuid4().hex}.{EXTENSIONS[content_type]}"
+def item_prefix(tenant_id: uuid.UUID, item_id: uuid.UUID) -> str:
+    return f"tenants/{tenant_id}/items/{item_id}"
+
+
+def branding_prefix(tenant_id: uuid.UUID, kind: str) -> str:
+    return f"tenants/{tenant_id}/branding/{kind}"
+
+
+def new_key(prefix: str, content_type: str) -> str:
+    """Chave nova dentro do prefixo (sempre de um tenant): nunca reaproveita nome de arquivo."""
+    return f"{prefix}/{uuid.uuid4().hex}.{EXTENSIONS[content_type]}"
 
 
 def _looks_like(content_type: str, head: bytes) -> bool:
@@ -29,13 +38,12 @@ def unavailable() -> AppError:
     return AppError(503, "storage_unavailable", "O armazenamento de imagens está indisponível")
 
 
-async def check_upload(
-    storage: Storage, tenant_id: uuid.UUID, item_id: uuid.UUID, key: str
-) -> None:
-    """Só aceita uma chave deste tenant e deste item, com um arquivo que é mesmo a imagem declarada."""
-    pattern = rf"tenants/{tenant_id}/items/{item_id}/[0-9a-f]{{32}}\.(jpg|png|webp)"
+async def check_upload(storage: Storage, prefix: str, key: str) -> None:
+    """Só aceita uma chave dentro do prefixo informado (do tenant e do alvo), com um arquivo que é mesmo
+    a imagem declarada."""
+    pattern = re.escape(prefix) + r"/[0-9a-f]{32}\.(jpg|png|webp)"
     match = re.fullmatch(pattern, key)
-    if not match:  # inclui chave de outro tenant: nem consultamos o armazenamento
+    if not match:  # inclui chave de outro tenant ou de outro alvo: nem consultamos o armazenamento
         raise AppError(422, "invalid_image", "Imagem inválida")
     try:
         stored = await storage.inspect(key)

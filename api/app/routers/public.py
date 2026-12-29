@@ -4,6 +4,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models import Category, Item, Tenant
 from app.schemas import CategoryOut, MenuCategoryOut, MenuItemOut, MenuOut
+from app.services.branding import branding_of
 from app.tenancy import TenantSession
 
 router = APIRouter(prefix="/t/{slug}", tags=["cardápio público"])
@@ -29,8 +30,8 @@ async def get_menu(session: TenantSession, slug: str):
             .order_by(Item.position, Item.name, Item.id)
         )
     ).all()
-    # `tenants` é tabela global (sem RLS): filtra pelo slug, senão pegaria o nome de qualquer cafeteria
-    cafe = await session.scalar(select(Tenant.name).where(Tenant.slug == slug.lower()))
+    # `tenants` é tabela global (sem RLS): filtra pelo slug, senão pegaria a marca de qualquer cafeteria
+    tenant = await session.scalar(select(Tenant).where(Tenant.slug == slug.lower()))
     by_category: dict = {}
     for item in items:
         by_category.setdefault(item.category_id, []).append(item)
@@ -46,7 +47,8 @@ async def get_menu(session: TenantSession, slug: str):
         )
 
     return MenuOut(
-        cafe=cafe,
+        cafe=tenant.name,
+        theme=branding_of(tenant),
         slug=slug.lower(),
         categories=[
             MenuCategoryOut(
