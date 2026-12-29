@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -14,8 +15,11 @@ def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
     return SessionLocal
 
 
+SessionMakerDep = Annotated[async_sessionmaker[AsyncSession], Depends(get_sessionmaker)]
+
+
 async def get_session(
-    sessionmaker: async_sessionmaker[AsyncSession] = Depends(get_sessionmaker),
+    sessionmaker: SessionMakerDep,
 ) -> AsyncIterator[AsyncSession]:
     """Sessão SEM contexto de tenant: só para tabelas globais (health, tenants, users)."""
     async with sessionmaker() as session, session.begin():

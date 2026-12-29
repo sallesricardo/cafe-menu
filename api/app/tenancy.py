@@ -19,10 +19,10 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy import event, select, text
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session, SessionTransaction
 
-from app.db import get_sessionmaker
+from app.db import SessionMakerDep
 from app.errors import AppError
 from app.models import Tenant
 
@@ -60,7 +60,7 @@ async def bind_user(session: AsyncSession, user_id: uuid.UUID) -> None:
 
 async def tenant_session_by_slug(
     slug: str,
-    sessionmaker: async_sessionmaker[AsyncSession] = Depends(get_sessionmaker),
+    sessionmaker: SessionMakerDep,
 ) -> AsyncIterator[AsyncSession]:
     """Sessão com RLS ativa para o tenant do `{slug}` da URL (rotas públicas do cardápio).
 

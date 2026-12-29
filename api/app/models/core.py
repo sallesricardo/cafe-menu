@@ -37,7 +37,7 @@ class Tenant(UUIDPrimaryKey, Timestamps, Base):
     name: Mapped[str]
 
     memberships: Mapped[list["Membership"]] = relationship(
-        back_populates="tenant", passive_deletes=True
+        back_populates="tenant", passive_deletes=True, lazy="raise"
     )
 
 
@@ -52,7 +52,7 @@ class User(UUIDPrimaryKey, Timestamps, Base):
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
 
     memberships: Mapped[list["Membership"]] = relationship(
-        back_populates="user", passive_deletes=True
+        back_populates="user", passive_deletes=True, lazy="raise"
     )
 
 
@@ -78,8 +78,8 @@ class Membership(UUIDPrimaryKey, Timestamps, Base):
     )
     role: Mapped[str] = mapped_column(default=Role.STAFF.value, server_default=Role.STAFF.value)
 
-    tenant: Mapped[Tenant] = relationship(back_populates="memberships")
-    user: Mapped[User] = relationship(back_populates="memberships")
+    tenant: Mapped[Tenant] = relationship(back_populates="memberships", lazy="raise")
+    user: Mapped[User] = relationship(back_populates="memberships", lazy="raise")
 
 
 class Category(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
@@ -176,7 +176,7 @@ class ItemOption(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
     price_cents: Mapped[int] = mapped_column(default=0, server_default="0")
     position: Mapped[int] = mapped_column(default=0, server_default="0")
 
-    item: Mapped[Item] = relationship(back_populates="options")
+    item: Mapped[Item] = relationship(back_populates="options", lazy="raise")
 
 
 Index(

@@ -19,7 +19,16 @@ const CATEGORIES = [
   { id: "c1", name: "Cafés" },
   { id: "c2", name: "Doces" },
 ];
-const ITEM: Item = { id: "i1", category_id: "c1", name: "Latte", description: "Com leite", price_cents: 1000, position: 0, options: [], image_url: null };
+const ITEM: Item = {
+  id: "i1",
+  category_id: "c1",
+  name: "Latte",
+  description: "Com leite",
+  price_cents: 1000,
+  position: 0,
+  options: [],
+  image_url: null,
+};
 const LIST = `/painel/${SLUG}/itens`;
 
 beforeEach(() => vi.clearAllMocks());
@@ -32,7 +41,8 @@ function edit(item: Item = ITEM) {
   render(<ItemForm slug={SLUG} categories={CATEGORIES} item={item} />);
   return userEvent.setup();
 }
-const submit = (user: ReturnType<typeof userEvent.setup>, label: string) => user.click(screen.getByRole("button", { name: label }));
+const submit = (user: ReturnType<typeof userEvent.setup>, label: string) =>
+  user.click(screen.getByRole("button", { name: label }));
 const type = async (user: ReturnType<typeof userEvent.setup>, label: string, value: string) => {
   const field = screen.getByLabelText(label);
   await user.clear(field);
@@ -155,7 +165,9 @@ describe("criar", () => {
   });
 
   it("nome repetido na categoria aparece no campo do nome", async () => {
-    client.POST.mockResolvedValue(fail(409, { code: "item_name_taken", message: "Já existe um item com esse nome nesta categoria" }));
+    client.POST.mockResolvedValue(
+      fail(409, { code: "item_name_taken", message: "Já existe um item com esse nome nesta categoria" }),
+    );
     const user = create({ defaultCategoryId: "c1" });
     await type(user, "Nome", "Latte");
     await type(user, "Preço (R$)", "10");
@@ -185,7 +197,11 @@ describe("criar", () => {
         code: "validation_error",
         message: "Dados inválidos",
         fields: [
-          { field: "body.price_cents", code: "less_than_equal", message: "Input should be less than or equal to 10000000" },
+          {
+            field: "body.price_cents",
+            code: "less_than_equal",
+            message: "Input should be less than or equal to 10000000",
+          },
           { field: "body.name", code: "string_too_long", message: "String should have at most 80 characters" },
         ],
       }),
@@ -302,7 +318,9 @@ describe("editar", () => {
   });
 
   it("nome repetido: mostra o erro no campo e não diz que salvou", async () => {
-    client.PATCH.mockResolvedValue(fail(409, { code: "item_name_taken", message: "Já existe um item com esse nome nesta categoria" }));
+    client.PATCH.mockResolvedValue(
+      fail(409, { code: "item_name_taken", message: "Já existe um item com esse nome nesta categoria" }),
+    );
     const user = edit();
     await type(user, "Nome", "Espresso");
     await submit(user, "Salvar alterações");
@@ -337,7 +355,9 @@ describe("excluir", () => {
     expect(client.DELETE).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
 
-    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}", { params: { path: { slug: SLUG, item_id: "i1" } } });
+    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}", {
+      params: { path: { slug: SLUG, item_id: "i1" } },
+    });
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(LIST));
   });
 

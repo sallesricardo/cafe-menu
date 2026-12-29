@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +7,8 @@ import { CreateCafeForm } from "@/components/panel/create-cafe-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMe } from "@/lib/auth";
 import { panelHome, roleLabel } from "@/lib/panel";
+
+export const metadata: Metadata = { title: "Painel" };
 
 export default function PanelIndex() {
   return (

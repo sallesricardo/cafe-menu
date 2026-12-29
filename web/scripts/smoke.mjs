@@ -108,7 +108,12 @@ try {
     } else {
       const authed = ["/painel"];
       if (SMOKE_SLUG) {
-        authed.push(`/painel/${SMOKE_SLUG}`, `/painel/${SMOKE_SLUG}/categorias`, `/painel/${SMOKE_SLUG}/itens`, `/painel/${SMOKE_SLUG}/itens/novo`);
+        authed.push(
+          `/painel/${SMOKE_SLUG}`,
+          `/painel/${SMOKE_SLUG}/categorias`,
+          `/painel/${SMOKE_SLUG}/itens`,
+          `/painel/${SMOKE_SLUG}/itens/novo`,
+        );
         // a edição de um item só pode ser aberta se houver um: pergunta à API (só leitura, nada é criado)
         const list = await fetch(`${BASE}/api/admin/${SMOKE_SLUG}/items?limit=1`, { headers: { cookie } });
         const first = list.ok ? (await list.json()).data?.[0] : undefined;
@@ -126,7 +131,8 @@ try {
       for (const route of authed) {
         const stale = await visit(route, { cookie: "access_token=token-invalido" });
         console.log(`GET ${route} (cookie inválido) -> ${stale.response.status}`);
-        if (!stale.body.includes("Sua sessão expirou")) fail(`${route} com token inválido deveria avisar que a sessão expirou`);
+        if (!stale.body.includes("Sua sessão expirou"))
+          fail(`${route} com token inválido deveria avisar que a sessão expirou`);
       }
     }
   } else {

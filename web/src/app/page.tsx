@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Coffee } from "lucide-react";
 
@@ -7,6 +8,11 @@ import { Badge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicServerApi } from "@/lib/api/server";
+
+export const metadata: Metadata = {
+  title: "Cardápio digital para cafeterias",
+  description: "Crie o cardápio da sua cafeteria e compartilhe por link e QR code.",
+};
 
 // Pergunta à API se ela está de pé, pelo cliente tipado. Falha de rede conta como "fora do ar".
 async function isApiOnline(): Promise<boolean> {

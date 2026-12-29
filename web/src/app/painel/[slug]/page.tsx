@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -7,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { authedServerApi } from "@/lib/api/server";
 import { getMe } from "@/lib/auth";
 import { canManage, roleLabel } from "@/lib/panel";
+
+export const metadata: Metadata = { title: "Painel da cafeteria" };
 
 export default function CafePage({ params }: PageProps<"/painel/[slug]">) {
   // `params` é dado de requisição: lido dentro do <Suspense>, junto com o resto
@@ -49,7 +52,9 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
         </CardHeader>
         <CardContent className="grid gap-3">
           <ul className="list-disc pl-5 text-sm">
-            {categories?.map((c) => <li key={c.id}>{c.name}</li>)}
+            {categories?.map((c) => (
+              <li key={c.id}>{c.name}</li>
+            ))}
           </ul>
           <Link
             href={`/painel/${slug}/categorias`}

@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchAllPages, groupByCategory, summarizeOptions } from "./items";
 
 /** Simula a API: `all` itens, páginas por limit/offset. */
-const api = <T,>(all: T[]) => vi.fn(async (limit: number, offset: number) => ({ data: all.slice(offset, offset + limit), total: all.length }));
+const api = <T>(all: T[]) =>
+  vi.fn(async (limit: number, offset: number) => ({ data: all.slice(offset, offset + limit), total: all.length }));
 const numbers = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 describe("fetchAllPages", () => {
@@ -57,7 +58,10 @@ describe("fetchAllPages", () => {
   });
 
   it("erro da API em qualquer página é repassado", async () => {
-    const getPage = vi.fn().mockResolvedValueOnce({ data: numbers(100), total: 300 }).mockRejectedValueOnce(new Error("falhou"));
+    const getPage = vi
+      .fn()
+      .mockResolvedValueOnce({ data: numbers(100), total: 300 })
+      .mockRejectedValueOnce(new Error("falhou"));
     await expect(fetchAllPages(getPage)).rejects.toThrow("falhou");
   });
 });

@@ -24,7 +24,10 @@ import { CategoryManager } from "./category-manager";
 
 const cat = (id: string, name: string, position: number) => ({ id, name, position });
 const INITIAL = [cat("c1", "Cafés", 0), cat("c2", "Doces", 1), cat("c3", "Salgados", 2)];
-const names = () => within(screen.getByRole("list", { name: "Categorias" })).getAllByRole("listitem").map((li) => li.textContent?.trim());
+const names = () =>
+  within(screen.getByRole("list", { name: "Categorias" }))
+    .getAllByRole("listitem")
+    .map((li) => li.textContent?.trim());
 // async: o salvamento entra em uma fila de promessas, que só anda quando o act espera as microtarefas
 const drop = (activeId: string, overId: string | null) =>
   act(async () => dnd.props!.onDragEnd({ active: { id: activeId }, over: overId ? { id: overId } : null }));

@@ -19,12 +19,18 @@ describe("getMe", () => {
   });
 
   it("devolve null quando a sessão não vale (401)", async () => {
-    get.mockResolvedValue({ error: { error: { code: "unauthenticated", message: "Não autenticado", request_id: "r1" } }, response: response(401) });
+    get.mockResolvedValue({
+      error: { error: { code: "unauthenticated", message: "Não autenticado", request_id: "r1" } },
+      response: response(401),
+    });
     await expect(getMe()).resolves.toBeNull();
   });
 
   it("não confunde falha da API com falta de sessão: lança ApiError", async () => {
-    get.mockResolvedValue({ error: { error: { code: "internal_error", message: "Erro interno", request_id: "req-9" } }, response: response(500) });
+    get.mockResolvedValue({
+      error: { error: { code: "internal_error", message: "Erro interno", request_id: "req-9" } },
+      response: response(500),
+    });
     await expect(getMe()).rejects.toMatchObject({ name: "ApiError", code: "internal_error", requestId: "req-9" });
   });
 

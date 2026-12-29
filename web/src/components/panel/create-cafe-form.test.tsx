@@ -53,7 +53,9 @@ describe("CreateCafeForm", () => {
   });
 
   it("limite de cafeterias por conta vira alerta geral", async () => {
-    post.mockResolvedValue(fail(403, { code: "tenant_limit_reached", message: "Limite de 3 cafeterias por conta atingido" }));
+    post.mockResolvedValue(
+      fail(403, { code: "tenant_limit_reached", message: "Limite de 3 cafeterias por conta atingido" }),
+    );
     render(<CreateCafeForm />);
 
     await submit("Café");

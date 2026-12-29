@@ -67,7 +67,8 @@ def url(item_id, suffix="", slug=ALFA):
     return f"/admin/{slug}/items/{item_id}/image{suffix}"
 
 
-async def request_upload(client, headers, item_id, content_type="image/png", size=len(PNG)):
+async def request_upload(client, headers, item_id, content_type="image/png", size=None):
+    size = len(PNG) if size is None else size
     return await client.post(
         url(item_id, "/upload-url"),
         json={"content_type": content_type, "size": size},

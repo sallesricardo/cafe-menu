@@ -56,7 +56,8 @@ async function ItemsContent({ params }: { params: Promise<{ slug: string }> }) {
           </Link>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">Itens</h1>
           <p className="text-sm text-muted-foreground">
-            {total} {total === 1 ? "item" : "itens"} em {categories.length} {categories.length === 1 ? "categoria" : "categorias"}.
+            {total} {total === 1 ? "item" : "itens"} em {categories.length}{" "}
+            {categories.length === 1 ? "categoria" : "categorias"}.
           </p>
         </div>
         {manage && categories.length > 0 ? (
@@ -68,7 +69,9 @@ async function ItemsContent({ params }: { params: Promise<{ slug: string }> }) {
 
       {!manage ? (
         <Alert role="status">
-          <AlertDescription>Você tem acesso somente leitura. Donos e administradores gerenciam os itens.</AlertDescription>
+          <AlertDescription>
+            Você tem acesso somente leitura. Donos e administradores gerenciam os itens.
+          </AlertDescription>
         </Alert>
       ) : null}
       {truncated ? (
@@ -107,7 +110,9 @@ async function ItemsContent({ params }: { params: Promise<{ slug: string }> }) {
               ) : null}
             </div>
             {groupItems.length === 0 ? (
-              <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">Nenhum item nesta categoria.</p>
+              <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
+                Nenhum item nesta categoria.
+              </p>
             ) : (
               <ul className="grid gap-2">
                 {groupItems.map((item) => (

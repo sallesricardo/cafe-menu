@@ -46,6 +46,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function summarizeOptions(options: readonly { kind: string }[]): string {
   const sizes = options.filter((o) => o.kind === "size").length;
   const addons = options.length - sizes;
-  const parts = [sizes ? plural(sizes, "tamanho", "tamanhos") : null, addons ? plural(addons, "adicional", "adicionais") : null];
+  const parts = [
+    sizes ? plural(sizes, "tamanho", "tamanhos") : null,
+    addons ? plural(addons, "adicional", "adicionais") : null,
+  ];
   return parts.filter(Boolean).join(", ") || "Sem opções";
 }

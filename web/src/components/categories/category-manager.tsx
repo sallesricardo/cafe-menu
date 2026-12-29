@@ -180,7 +180,9 @@ export function CategoryManager({ slug, initial, canManage }: Props) {
 
   async function onDelete(id: string): Promise<RowResult> {
     try {
-      await unwrap(api.DELETE("/admin/{slug}/categories/{category_id}", { params: { path: { slug, category_id: id } } }));
+      await unwrap(
+        api.DELETE("/admin/{slug}/categories/{category_id}", { params: { path: { slug, category_id: id } } }),
+      );
       setList(itemsRef.current.filter((c) => c.id !== id));
       setNotice(null);
       return {};
@@ -198,9 +200,12 @@ export function CategoryManager({ slug, initial, canManage }: Props) {
   const positionOf = (id: string | number) => itemsRef.current.findIndex((c) => c.id === id) + 1;
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Pegou ${nameOf(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} está sobre a posição ${positionOf(over.id)}.` : undefined),
+    onDragOver: ({ active, over }) =>
+      over ? `${nameOf(active.id)} está sobre a posição ${positionOf(over.id)}.` : undefined,
     onDragEnd: ({ active, over }) =>
-      over ? `${nameOf(active.id)} solto na posição ${positionOf(over.id)} de ${itemsRef.current.length}.` : `${nameOf(active.id)} solto fora da lista.`,
+      over
+        ? `${nameOf(active.id)} solto na posição ${positionOf(over.id)} de ${itemsRef.current.length}.`
+        : `${nameOf(active.id)} solto fora da lista.`,
     onDragCancel: ({ active }) => `Movimento de ${nameOf(active.id)} cancelado.`,
   };
 

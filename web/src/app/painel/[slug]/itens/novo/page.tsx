@@ -50,7 +50,11 @@ async function NewItemContent({
   }
 
   const api = await authedServerApi();
-  const { data: categories, error, response } = await api.GET("/admin/{slug}/categories", { params: { path: { slug } } });
+  const {
+    data: categories,
+    error,
+    response,
+  } = await api.GET("/admin/{slug}/categories", { params: { path: { slug } } });
   if (!response.ok || !categories) throw parseApiError(response.status, error);
 
   if (categories.length === 0) {
@@ -68,7 +72,8 @@ async function NewItemContent({
     );
   }
 
-  const preselected = typeof categoria === "string" && categories.some((c) => c.id === categoria) ? categoria : undefined;
+  const preselected =
+    typeof categoria === "string" && categories.some((c) => c.id === categoria) ? categoria : undefined;
   return (
     <div className="grid max-w-xl gap-4">
       <div>

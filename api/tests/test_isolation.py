@@ -105,8 +105,10 @@ async def test_guessing_the_id_of_another_tenants_row_finds_nothing(
     "statement",
     [
         "INSERT INTO categories (id, tenant_id, name) VALUES (:i, :a, 'x')",
-        "INSERT INTO categories (id, tenant_id, name) VALUES (:i, :a, 'x') "
-        "ON CONFLICT (id) DO UPDATE SET name = 'hack'",
+        (
+            "INSERT INTO categories (id, tenant_id, name) VALUES (:i, :a, 'x') "
+            "ON CONFLICT (id) DO UPDATE SET name = 'hack'"
+        ),
     ],
     ids=["id-duplicado", "upsert-sobre-linha-de-outro-tenant"],
 )

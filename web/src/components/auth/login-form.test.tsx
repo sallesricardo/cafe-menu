@@ -39,7 +39,9 @@ describe("LoginForm", () => {
 
     await fillAndSubmit();
 
-    expect(post).toHaveBeenCalledWith("/auth/login", { body: { email: "ana@example.com", password: "senha-forte-123" } });
+    expect(post).toHaveBeenCalledWith("/auth/login", {
+      body: { email: "ana@example.com", password: "senha-forte-123" },
+    });
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/painel"));
     expect(router.refresh).toHaveBeenCalled();
   });

@@ -5,19 +5,17 @@ precisa ser total (terminar em um desempate único, como o id), senão itens rep
 entre páginas.
 """
 
-from typing import Annotated, Generic, TypeVar
+from typing import Annotated
 
 from fastapi import Depends, Query
 from pydantic import BaseModel
-
-T = TypeVar("T")
 
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 100
 MAX_OFFSET = 100_000
 
 
-class Page(BaseModel, Generic[T]):
+class Page[T](BaseModel):
     data: list[T]
     total: int  # quantos existem com os mesmos filtros, não só nesta página
     limit: int

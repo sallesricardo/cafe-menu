@@ -48,7 +48,10 @@ async function ItemContent({ params }: { params: Promise<{ slug: string; id: str
   return (
     <div className="grid max-w-2xl gap-6">
       <div>
-        <Link href={`/painel/${slug}/itens`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+        <Link
+          href={`/painel/${slug}/itens`}
+          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+        >
           ← Itens
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">{item.name}</h1>

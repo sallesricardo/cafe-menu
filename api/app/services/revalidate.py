@@ -23,7 +23,9 @@ async def revalidate_menu(slug: str) -> None:
     if not settings.revalidate_secret:
         # Desligado de propósito em desenvolvimento, mas não em silêncio: sem o aviso, o cardápio
         # parece "não atualizar" e a causa fica escondida.
-        log.warning("revalidação do cardápio %s não enviada: REVALIDATE_SECRET não está definido", slug)
+        log.warning(
+            "revalidação do cardápio %s não enviada: REVALIDATE_SECRET não está definido", slug
+        )
         return
     try:
         async with make_client() as client:

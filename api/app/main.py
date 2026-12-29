@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,7 +36,7 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/health/db")
-async def health_db(session: AsyncSession = Depends(get_session)) -> dict:
+async def health_db(session: Annotated[AsyncSession, Depends(get_session)]) -> dict:
     """Confere a conexão e garante que o papel da API NÃO ignora RLS."""
     row = (
         await session.execute(

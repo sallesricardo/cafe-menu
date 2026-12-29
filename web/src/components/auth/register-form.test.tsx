@@ -30,9 +30,17 @@ describe("RegisterForm", () => {
     await fill({ ...base, "Seu nome (opcional)": "Ana", "Nome da cafeteria (opcional)": "Café Central" });
 
     expect(post).toHaveBeenNthCalledWith(1, "/auth/register", {
-      body: { email: "ana@example.com", password: "senha-forte-123", full_name: "Ana", cafe_name: "Café Central", cafe_slug: null },
+      body: {
+        email: "ana@example.com",
+        password: "senha-forte-123",
+        full_name: "Ana",
+        cafe_name: "Café Central",
+        cafe_slug: null,
+      },
     });
-    expect(post).toHaveBeenNthCalledWith(2, "/auth/login", { body: { email: "ana@example.com", password: "senha-forte-123" } });
+    expect(post).toHaveBeenNthCalledWith(2, "/auth/login", {
+      body: { email: "ana@example.com", password: "senha-forte-123" },
+    });
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/painel"));
   });
 
@@ -43,7 +51,13 @@ describe("RegisterForm", () => {
     await fill(base);
 
     expect(post).toHaveBeenNthCalledWith(1, "/auth/register", {
-      body: { email: "ana@example.com", password: "senha-forte-123", full_name: null, cafe_name: null, cafe_slug: null },
+      body: {
+        email: "ana@example.com",
+        password: "senha-forte-123",
+        full_name: null,
+        cafe_name: null,
+        cafe_slug: null,
+      },
     });
   });
 
@@ -78,7 +92,9 @@ describe("RegisterForm", () => {
       fail(422, {
         code: "validation_error",
         message: "Dados inválidos",
-        fields: [{ field: "body.password", code: "string_too_short", message: "String should have at least 8 characters" }],
+        fields: [
+          { field: "body.password", code: "string_too_short", message: "String should have at least 8 characters" },
+        ],
       }),
     );
     render(<RegisterForm />);

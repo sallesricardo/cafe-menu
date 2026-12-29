@@ -98,7 +98,12 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
         const created = await unwrap(
           api.POST("/admin/{slug}/items", {
             params: { path: { slug } },
-            body: { category_id: categoryId, name: cleanName, description: cleanDescription, price_cents: parsed.cents },
+            body: {
+              category_id: categoryId,
+              name: cleanName,
+              description: cleanDescription,
+              price_cents: parsed.cents,
+            },
           }),
         );
         router.push(`${listUrl}/${created.id}`); // segue para a edição: é lá que se cadastram as opções
@@ -115,7 +120,10 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
         setSaved("Nenhuma alteração para salvar.");
       } else {
         const updated = await unwrap(
-          api.PATCH("/admin/{slug}/items/{item_id}", { params: { path: { slug, item_id: current.id } }, body: changes }),
+          api.PATCH("/admin/{slug}/items/{item_id}", {
+            params: { path: { slug, item_id: current.id } },
+            body: changes,
+          }),
         );
         setCurrent(updated);
         setName(updated.name);
@@ -193,7 +201,9 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
     setImageBusy(true);
     setImageError(null);
     try {
-      await unwrap(api.DELETE("/admin/{slug}/items/{item_id}/image", { params: { path: { slug, item_id: current.id } } }));
+      await unwrap(
+        api.DELETE("/admin/{slug}/items/{item_id}/image", { params: { path: { slug, item_id: current.id } } }),
+      );
       setImageUrl(null);
       setSaved("Imagem removida.");
     } catch (caught) {
@@ -297,7 +307,13 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
               </Button>
             </div>
           ) : (
-            <Button variant="outline" size="sm" className="self-start" disabled={busy} onClick={() => setConfirmingDelete(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start"
+              disabled={busy}
+              onClick={() => setConfirmingDelete(true)}
+            >
               <Trash2 aria-hidden />
               Excluir item
             </Button>

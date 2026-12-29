@@ -17,7 +17,10 @@ export function MenuView({ menu }: { menu: Menu }) {
         <p className="text-muted-foreground">O cardápio ainda está sendo montado.</p>
       ) : (
         <>
-          <nav aria-label="Categorias" className="sticky top-0 z-10 -mx-4 mb-6 overflow-x-auto bg-background/95 px-4 py-3 backdrop-blur">
+          <nav
+            aria-label="Categorias"
+            className="sticky top-0 z-10 -mx-4 mb-6 overflow-x-auto bg-background/95 px-4 py-3 backdrop-blur"
+          >
             <ul className="flex gap-2">
               {categories.map((category) => (
                 <li key={category.id}>
@@ -34,7 +37,12 @@ export function MenuView({ menu }: { menu: Menu }) {
 
           <div className="grid gap-10">
             {categories.map((category) => (
-              <section key={category.id} id={`c-${category.id}`} aria-labelledby={`h-${category.id}`} className="scroll-mt-20">
+              <section
+                key={category.id}
+                id={`c-${category.id}`}
+                aria-labelledby={`h-${category.id}`}
+                className="scroll-mt-20"
+              >
                 <h2 id={`h-${category.id}`} className="mb-3 text-lg font-semibold">
                   {category.name}
                 </h2>
@@ -66,9 +74,7 @@ function MenuItemCard({ item }: { item: Item }) {
           <p className="shrink-0 font-medium tabular-nums">{formatCents(item.price_cents)}</p>
         </div>
         {item.description ? <p className="text-sm text-muted-foreground">{item.description}</p> : null}
-        {hasOptions ? (
-          <p className="text-xs text-muted-foreground">{summarizeOptions(item.options)}</p>
-        ) : null}
+        {hasOptions ? <p className="text-xs text-muted-foreground">{summarizeOptions(item.options)}</p> : null}
       </div>
     </li>
   );

@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import get_sessionmaker
+from app.db import SessionMakerDep
 from app.errors import AppError
 from app.models import User
 from app.security import decode_access_token
@@ -24,7 +24,7 @@ class AuthContext:
 
 async def auth_context(
     request: Request,
-    sessionmaker: async_sessionmaker[AsyncSession] = Depends(get_sessionmaker),
+    sessionmaker: SessionMakerDep,
 ) -> AsyncIterator[AuthContext]:
     token = request.cookies.get(COOKIE_NAME)
     user_id = decode_access_token(token) if token else None

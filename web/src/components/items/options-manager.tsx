@@ -159,7 +159,13 @@ export function OptionsManager({ slug, itemId, initial, canManage }: Props) {
               <h3 className="text-sm font-medium">{title}</h3>
               <ul className="grid gap-2">
                 {rows.map((option) => (
-                  <OptionRow key={option.id} option={option} canManage={canManage} onUpdate={onUpdate} onDelete={onDelete} />
+                  <OptionRow
+                    key={option.id}
+                    option={option}
+                    canManage={canManage}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
+                  />
                 ))}
               </ul>
             </section>
@@ -181,7 +187,13 @@ export function OptionsManager({ slug, itemId, initial, canManage }: Props) {
             </Alert>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-[10rem_1fr_9rem]">
-            <FormSelect id="option-kind" label="Tipo" value={kind} onChange={(e) => setKind(e.target.value as Kind)} disabled={adding || full}>
+            <FormSelect
+              id="option-kind"
+              label="Tipo"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as Kind)}
+              disabled={adding || full}
+            >
               <option value="size">{KIND_LABEL.size}</option>
               <option value="addon">{KIND_LABEL.addon}</option>
             </FormSelect>
@@ -316,7 +328,13 @@ function OptionRow({ option, canManage, onUpdate, onDelete }: RowProps) {
             </span>
             {canManage ? (
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" aria-label={`Editar ${option.name}`} disabled={pending} onClick={startEdit}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Editar ${option.name}`}
+                  disabled={pending}
+                  onClick={startEdit}
+                >
                   <Pencil />
                 </Button>
                 <Button

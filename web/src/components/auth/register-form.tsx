@@ -14,7 +14,11 @@ import { localizedFieldMessages } from "@/lib/field-messages";
 import { toApiError } from "@/lib/form-errors";
 
 /** Códigos da API que pertencem a um campo específico do formulário. */
-const FIELD_OF_CODE: Record<string, string> = { email_taken: "email", slug_taken: "cafe_slug", slug_reserved: "cafe_slug" };
+const FIELD_OF_CODE: Record<string, string> = {
+  email_taken: "email",
+  slug_taken: "cafe_slug",
+  slug_reserved: "cafe_slug",
+};
 
 export function RegisterForm() {
   const router = useRouter();
@@ -66,8 +70,22 @@ export function RegisterForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       {generalError ? <FormAlert title="Não foi possível criar a conta" error={generalError} /> : null}
-      <FormField id="full_name" label="Seu nome (opcional)" autoComplete="name" error={byField.full_name} disabled={pending} />
-      <FormField id="email" type="email" label="E-mail" autoComplete="email" required error={byField.email} disabled={pending} />
+      <FormField
+        id="full_name"
+        label="Seu nome (opcional)"
+        autoComplete="name"
+        error={byField.full_name}
+        disabled={pending}
+      />
+      <FormField
+        id="email"
+        type="email"
+        label="E-mail"
+        autoComplete="email"
+        required
+        error={byField.email}
+        disabled={pending}
+      />
       <FormField
         id="password"
         type="password"

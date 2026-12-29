@@ -23,7 +23,10 @@ function setup(props: Partial<{ canManage: boolean; initial: typeof INITIAL }> =
 }
 
 /** Nomes na ordem em que aparecem na tela. */
-const names = () => within(screen.getByRole("list", { name: "Categorias" })).getAllByRole("listitem").map((li) => li.textContent?.trim());
+const names = () =>
+  within(screen.getByRole("list", { name: "Categorias" }))
+    .getAllByRole("listitem")
+    .map((li) => li.textContent?.trim());
 const button = (name: string) => screen.getByRole("button", { name });
 
 beforeEach(() => vi.clearAllMocks());
@@ -55,7 +58,10 @@ describe("criar", () => {
     await user.type(screen.getByLabelText("Nova categoria"), "  Bebidas  ");
     await user.click(button("Adicionar"));
 
-    expect(client.POST).toHaveBeenCalledWith("/admin/{slug}/categories", { params: { path: { slug: SLUG } }, body: { name: "Bebidas" } });
+    expect(client.POST).toHaveBeenCalledWith("/admin/{slug}/categories", {
+      params: { path: { slug: SLUG } },
+      body: { name: "Bebidas" },
+    });
     await waitFor(() => expect(names()).toEqual(["Cafés", "Doces", "Salgados", "Bebidas"]));
     expect(screen.getByLabelText("Nova categoria")).toHaveValue("");
   });
@@ -70,7 +76,9 @@ describe("criar", () => {
   });
 
   it("nome repetido aparece junto do campo e nada é adicionado", async () => {
-    client.POST.mockResolvedValue(fail(409, { code: "category_name_taken", message: "Já existe uma categoria com esse nome" }));
+    client.POST.mockResolvedValue(
+      fail(409, { code: "category_name_taken", message: "Já existe uma categoria com esse nome" }),
+    );
     const user = setup();
 
     await user.type(screen.getByLabelText("Nova categoria"), "doces");
@@ -133,7 +141,10 @@ describe("renomear", () => {
     await user.type(input, "Sobremesas");
     await user.click(button("Salvar nome de Doces"));
 
-    expect(client.PATCH).toHaveBeenCalledWith("/admin/{slug}/categories/{category_id}", { ...rename("c2"), body: { name: "Sobremesas" } });
+    expect(client.PATCH).toHaveBeenCalledWith("/admin/{slug}/categories/{category_id}", {
+      ...rename("c2"),
+      body: { name: "Sobremesas" },
+    });
     await waitFor(() => expect(names()).toEqual(["Cafés", "Sobremesas", "Salgados"]));
   });
 
@@ -148,7 +159,12 @@ describe("renomear", () => {
 
     await user.click(button("Renomear Cafés"));
     await user.type(screen.getByLabelText("Novo nome para Cafés"), " quentes{Enter}");
-    await waitFor(() => expect(client.PATCH).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ body: { name: "Cafés quentes" } })));
+    await waitFor(() =>
+      expect(client.PATCH).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ body: { name: "Cafés quentes" } }),
+      ),
+    );
   });
 
   it("nome igual ao atual só fecha a edição, sem chamar a API", async () => {
@@ -171,7 +187,9 @@ describe("renomear", () => {
   });
 
   it("nome repetido: mostra o erro na linha e mantém a edição aberta", async () => {
-    client.PATCH.mockResolvedValue(fail(409, { code: "category_name_taken", message: "Já existe uma categoria com esse nome" }));
+    client.PATCH.mockResolvedValue(
+      fail(409, { code: "category_name_taken", message: "Já existe uma categoria com esse nome" }),
+    );
     const user = setup();
 
     await user.click(button("Renomear Doces"));
@@ -207,7 +225,9 @@ describe("excluir", () => {
     expect(client.DELETE).not.toHaveBeenCalled();
     await user.click(button("Confirmar exclusão"));
 
-    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/categories/{category_id}", { params: { path: { slug: SLUG, category_id: "c2" } } });
+    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/categories/{category_id}", {
+      params: { path: { slug: SLUG, category_id: "c2" } },
+    });
     await waitFor(() => expect(names()).toEqual(["Cafés", "Salgados"]));
   });
 
@@ -229,7 +249,9 @@ describe("excluir", () => {
     await user.click(button("Excluir Doces"));
     await user.click(button("Confirmar exclusão"));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("A categoria ainda tem itens: mova ou exclua os itens antes");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "A categoria ainda tem itens: mova ou exclua os itens antes",
+    );
     expect(names()[1]).toMatch(/^Doces/); // a linha continua lá (com a mensagem embaixo)
     expect(button("Excluir Doces")).toBeInTheDocument(); // voltou ao modo normal
   });
@@ -335,7 +357,9 @@ describe("reordenar pelos botões", () => {
   });
 
   it("lista alterada em outro lugar (422 invalid_order): recarrega e explica", async () => {
-    client.PUT.mockResolvedValue(fail(422, { code: "invalid_order", message: "A lista deve conter exatamente todas as categorias" }));
+    client.PUT.mockResolvedValue(
+      fail(422, { code: "invalid_order", message: "A lista deve conter exatamente todas as categorias" }),
+    );
     client.GET.mockResolvedValue(ok([...INITIAL, cat("c9", "Bebidas", 3)]));
     const user = setup();
 

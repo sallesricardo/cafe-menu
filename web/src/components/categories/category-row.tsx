@@ -133,7 +133,13 @@ export function CategoryRow({ category, index, total, canManage, locked, onMove,
             >
               <ChevronDown />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={`Renomear ${category.name}`} disabled={busy} onClick={startEdit}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Renomear ${category.name}`}
+              disabled={busy}
+              onClick={startEdit}
+            >
               <Pencil />
             </Button>
             <Button
@@ -153,7 +159,12 @@ export function CategoryRow({ category, index, total, canManage, locked, onMove,
 
         {mode === "edit" ? (
           <div className="flex items-center gap-1">
-            <Button size="sm" onClick={() => void saveEdit()} disabled={busy} aria-label={`Salvar nome de ${category.name}`}>
+            <Button
+              size="sm"
+              onClick={() => void saveEdit()}
+              disabled={busy}
+              aria-label={`Salvar nome de ${category.name}`}
+            >
               <Check />
               Salvar
             </Button>

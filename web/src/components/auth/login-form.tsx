@@ -64,9 +64,7 @@ export function LoginForm() {
       <Suspense fallback={null}>
         <ExpiredNotice hidden={error !== null} />
       </Suspense>
-      {error && !error.is("validation_error") ? (
-        <FormAlert title="Não foi possível entrar" error={error} />
-      ) : null}
+      {error && !error.is("validation_error") ? <FormAlert title="Não foi possível entrar" error={error} /> : null}
       <FormField
         id="email"
         type="email"

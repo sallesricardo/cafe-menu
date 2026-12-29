@@ -16,17 +16,38 @@ import { OptionsManager } from "./options-manager";
 
 const SLUG = "cafe-central";
 const ITEM_ID = "i1";
-const opt = (id: string, kind: string, name: string, price_cents: number, position = 0): Option => ({ id, kind, name, price_cents, position });
-const INITIAL = [opt("o1", "size", "Pequeno", 0, 0), opt("o2", "size", "Grande", 400, 1), opt("o3", "addon", "Chantilly", 200, 0)];
+const opt = (id: string, kind: string, name: string, price_cents: number, position = 0): Option => ({
+  id,
+  kind,
+  name,
+  price_cents,
+  position,
+});
+const INITIAL = [
+  opt("o1", "size", "Pequeno", 0, 0),
+  opt("o2", "size", "Grande", 400, 1),
+  opt("o3", "addon", "Chantilly", 200, 0),
+];
 const path = { slug: SLUG, item_id: ITEM_ID };
 
 function setup(props: Partial<{ initial: Option[]; canManage: boolean }> = {}) {
-  render(<OptionsManager slug={SLUG} itemId={ITEM_ID} initial={props.initial ?? INITIAL} canManage={props.canManage ?? true} />);
+  render(
+    <OptionsManager
+      slug={SLUG}
+      itemId={ITEM_ID}
+      initial={props.initial ?? INITIAL}
+      canManage={props.canManage ?? true}
+    />,
+  );
   return userEvent.setup();
 }
 const group = (title: string) => within(screen.getByRole("region", { name: title }));
-const rowsOf = (title: string) => group(title).getAllByRole("listitem").map((li) => li.textContent?.replace(/\u00a0/g, " ").trim());
-const click = (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(screen.getByRole("button", { name }));
+const rowsOf = (title: string) =>
+  group(title)
+    .getAllByRole("listitem")
+    .map((li) => li.textContent?.replace(/\u00a0/g, " ").trim());
+const click = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(screen.getByRole("button", { name }));
 const fill = async (user: ReturnType<typeof userEvent.setup>, label: string, value: string) => {
   const field = screen.getByLabelText(label);
   await user.clear(field);
@@ -76,7 +97,10 @@ describe("adicionar", () => {
     await fill(user, "Acréscimo (R$)", "2,50");
     await click(user, "Adicionar opção");
 
-    expect(client.POST).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}/options", body({ kind: "addon", name: "Leite vegetal", price_cents: 250 }));
+    expect(client.POST).toHaveBeenCalledWith(
+      "/admin/{slug}/items/{item_id}/options",
+      body({ kind: "addon", name: "Leite vegetal", price_cents: 250 }),
+    );
     await waitFor(() => expect(rowsOf("Adicionais")).toEqual(["Chantilly+ R$ 2,00", "Leite vegetal+ R$ 2,50"]));
     expect(screen.getByLabelText("Nome")).toHaveValue("");
     expect(screen.getByLabelText("Acréscimo (R$)")).toHaveValue("");
@@ -99,7 +123,9 @@ describe("adicionar", () => {
     await fill(user, "Acréscimo (R$)", "8");
     await click(user, "Adicionar opção");
 
-    await waitFor(() => expect(rowsOf("Tamanhos")).toEqual(["PequenoSem acréscimo", "Grande+ R$ 4,00", "Gigante+ R$ 8,00"]));
+    await waitFor(() =>
+      expect(rowsOf("Tamanhos")).toEqual(["PequenoSem acréscimo", "Grande+ R$ 4,00", "Gigante+ R$ 8,00"]),
+    );
     expect(rowsOf("Adicionais")).toEqual(["Chantilly+ R$ 2,00"]);
   });
 
@@ -114,7 +140,9 @@ describe("adicionar", () => {
   });
 
   it("nome repetido aparece no campo do nome", async () => {
-    client.POST.mockResolvedValue(fail(409, { code: "option_name_taken", message: "Já existe uma opção com esse nome neste item" }));
+    client.POST.mockResolvedValue(
+      fail(409, { code: "option_name_taken", message: "Já existe uma opção com esse nome neste item" }),
+    );
     const user = setup();
     await fill(user, "Nome", "Grande");
     await click(user, "Adicionar opção");
@@ -129,7 +157,13 @@ describe("adicionar", () => {
       fail(422, {
         code: "validation_error",
         message: "Dados inválidos",
-        fields: [{ field: "body.price_cents", code: "greater_than_equal", message: "Input should be greater than or equal to 0" }],
+        fields: [
+          {
+            field: "body.price_cents",
+            code: "greater_than_equal",
+            message: "Input should be greater than or equal to 0",
+          },
+        ],
       }),
     );
     const user = setup();
@@ -168,7 +202,9 @@ describe("adicionar", () => {
   });
 
   it("limite atingido em outra aba (409 option_limit_reached) vira alerta", async () => {
-    client.POST.mockResolvedValue(fail(409, { code: "option_limit_reached", message: "Limite de 30 opções por item atingido" }));
+    client.POST.mockResolvedValue(
+      fail(409, { code: "option_limit_reached", message: "Limite de 30 opções por item atingido" }),
+    );
     const user = setup();
     await fill(user, "Nome", "X");
     await click(user, "Adicionar opção");
@@ -190,7 +226,10 @@ describe("editar", () => {
     await fill(user, "Novo acréscimo de Grande", "5");
     await click(user, "Salvar Grande");
 
-    expect(client.PATCH).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}/options/{option_id}", patch("o2", { price_cents: 500 }));
+    expect(client.PATCH).toHaveBeenCalledWith(
+      "/admin/{slug}/items/{item_id}/options/{option_id}",
+      patch("o2", { price_cents: 500 }),
+    );
     await waitFor(() => expect(rowsOf("Tamanhos")).toEqual(["PequenoSem acréscimo", "Grande+ R$ 5,00"]));
   });
 
@@ -230,7 +269,9 @@ describe("editar", () => {
   });
 
   it("nome repetido: erro na linha", async () => {
-    client.PATCH.mockResolvedValue(fail(409, { code: "option_name_taken", message: "Já existe uma opção com esse nome neste item" }));
+    client.PATCH.mockResolvedValue(
+      fail(409, { code: "option_name_taken", message: "Já existe uma opção com esse nome neste item" }),
+    );
     const user = setup();
     await click(user, "Editar Grande");
     await fill(user, "Novo nome para Grande", "Pequeno");
@@ -261,7 +302,9 @@ describe("excluir", () => {
     expect(client.DELETE).not.toHaveBeenCalled();
     await click(user, "Confirmar exclusão");
 
-    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}/options/{option_id}", { params: { path: { ...path, option_id: "o3" } } });
+    expect(client.DELETE).toHaveBeenCalledWith("/admin/{slug}/items/{item_id}/options/{option_id}", {
+      params: { path: { ...path, option_id: "o3" } },
+    });
     await waitFor(() => expect(screen.queryByRole("region", { name: "Adicionais" })).not.toBeInTheDocument()); // grupo vazio some
   });
 
