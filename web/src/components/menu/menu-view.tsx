@@ -1,59 +1,131 @@
-import type { Menu } from "@/lib/menu";
-import { formatCents } from "@/lib/money";
+"use client";
+
+import { Search, X } from "lucide-react";
+import { useId, useMemo, useState, type KeyboardEvent } from "react";
+
+import { Button } from "@/components/ui/button";
 import { summarizeOptions } from "@/lib/items";
+import type { Menu } from "@/lib/menu";
+import { countItems, filterCategories, normalizeText } from "@/lib/menu-search";
+import { formatCents } from "@/lib/money";
 
 type Item = Menu["categories"][number]["items"][number];
 
-/** Cardápio para o cliente final: mobile-first, categorias como âncoras, preços em reais. */
+/**
+ * Cardápio para o cliente final. Mobile-first: uma coluna, toque de 44 px, busca fixa no topo
+ * com as categorias. Recebe o cardápio já carregado pelo servidor (em cache), então o HTML inicial
+ * já traz tudo; a busca só filtra o que está na tela.
+ */
 export function MenuView({ menu }: { menu: Menu }) {
-  const categories = menu.categories.filter((c) => c.items.length > 0);
+  const [query, setQuery] = useState("");
+  const searchId = useId();
+  const allCategories = useMemo(() => menu.categories.filter((c) => c.items.length > 0), [menu]);
+  const shown = useMemo(() => filterCategories(allCategories, query), [allCategories, query]);
+
+  const searching = normalizeText(query) !== "";
+  const found = countItems(shown);
+  const hasAnything = allCategories.length > 0;
+
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") setQuery("");
+  }
+
   return (
-    <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-6">
-      <header className="mb-6">
+    <main className="mx-auto w-full max-w-xl px-4 pb-16">
+      <header className="pb-4 pt-6">
         <h1 className="text-2xl font-semibold tracking-tight">{menu.cafe}</h1>
       </header>
 
-      {categories.length === 0 ? (
+      {!hasAnything ? (
         <p className="text-muted-foreground">O cardápio ainda está sendo montado.</p>
       ) : (
         <>
-          <nav
-            aria-label="Categorias"
-            className="sticky top-0 z-10 -mx-4 mb-6 overflow-x-auto bg-background/95 px-4 py-3 backdrop-blur"
-          >
-            <ul className="flex gap-2">
-              {categories.map((category) => (
-                <li key={category.id}>
-                  <a
-                    href={`#c-${category.id}`}
-                    className="inline-block whitespace-nowrap rounded-full border px-3 py-1 text-sm hover:bg-accent"
-                  >
-                    {category.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur">
+            <div className="relative">
+              <label htmlFor={searchId} className="sr-only">
+                Buscar no cardápio
+              </label>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              {/* text-base (16 px): abaixo disso o iPhone aplica zoom ao focar o campo */}
+              <input
+                id={searchId}
+                type="search"
+                inputMode="search"
+                autoComplete="off"
+                placeholder="Buscar pelo nome ou descrição"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={onSearchKeyDown}
+                className="flex h-11 w-full appearance-none rounded-md [&::-webkit-search-cancel-button]:appearance-none border border-input bg-background pl-9 pr-10 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              />
+              {query ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 size-9 -translate-y-1/2"
+                  aria-label="Limpar busca"
+                  onClick={() => setQuery("")}
+                >
+                  <X aria-hidden />
+                </Button>
+              ) : null}
+            </div>
 
-          <div className="grid gap-10">
-            {categories.map((category) => (
-              <section
-                key={category.id}
-                id={`c-${category.id}`}
-                aria-labelledby={`h-${category.id}`}
-                className="scroll-mt-20"
-              >
-                <h2 id={`h-${category.id}`} className="mb-3 text-lg font-semibold">
-                  {category.name}
-                </h2>
-                <ul className="grid gap-3">
-                  {category.items.map((item) => (
-                    <MenuItemCard key={item.id} item={item} />
+            {searching ? (
+              <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">
+                {found === 0
+                  ? `Nenhum item encontrado para “${query.trim()}”`
+                  : found === 1
+                    ? "1 item encontrado"
+                    : `${found} itens encontrados`}
+              </p>
+            ) : null}
+
+            {shown.length > 0 && !searching ? (
+              <nav aria-label="Categorias" className="-mx-4 mt-2 overflow-x-auto px-4">
+                <ul className="flex gap-2 pb-1">
+                  {shown.map((category) => (
+                    <li key={category.id}>
+                      <a
+                        href={`#c-${category.id}`}
+                        className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm hover:bg-accent"
+                      >
+                        {category.name}
+                      </a>
+                    </li>
                   ))}
                 </ul>
-              </section>
-            ))}
+              </nav>
+            ) : null}
           </div>
+
+          {shown.length === 0 ? (
+            <p className="py-10 text-center text-muted-foreground">Tente outra palavra.</p>
+          ) : (
+            <div className="grid gap-10 pt-2">
+              {shown.map((category) => (
+                <section
+                  key={category.id}
+                  id={`c-${category.id}`}
+                  aria-labelledby={`h-${category.id}`}
+                  className="scroll-mt-40"
+                >
+                  <h2 id={`h-${category.id}`} className="mb-3 text-lg font-semibold">
+                    {category.name}
+                  </h2>
+                  <ul className="grid gap-3">
+                    {category.items.map((item) => (
+                      <MenuItemCard key={item.id} item={item} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </>
       )}
     </main>

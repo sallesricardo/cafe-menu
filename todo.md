@@ -134,7 +134,7 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 ## Semana 4 — Cardápio público
 
 - [x] **Dia 16 (seg):** rota `/[slug]` com renderização no servidor e cache (`proxy.ts` para resolver o tenant)
-- [ ] **Dia 17 (ter):** layout mobile-first, categorias fixas no topo, busca
+- [x] **Dia 17 (ter):** layout mobile-first, categorias fixas no topo, busca
 - [ ] **Dia 18 (qua):** tema por cafeteria (cores, logo, capa)
 - [ ] **Dia 19 (qui):** QR code por cafeteria, com download em PNG e PDF
 - [ ] **Dia 20 (sex):** SEO (metadados, Open Graph) e revalidação ao publicar
