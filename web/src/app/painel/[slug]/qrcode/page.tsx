@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { QrCodePanel } from "@/components/qrcode/qrcode-panel";
 import { getMe } from "@/lib/auth";
-import { WEB_PUBLIC_URL } from "@/lib/api/server";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "QR code" };
 
@@ -33,7 +33,7 @@ async function QrCodeContent({ params }: { params: Promise<{ slug: string }> }) 
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">QR code</h1>
         <p className="text-sm text-muted-foreground">Coloque na mesa ou na vitrine: quem escaneia abre o cardápio.</p>
       </div>
-      <QrCodePanel slug={slug} cafe={membership.name} publicUrl={`${WEB_PUBLIC_URL}/${slug}`} />
+      <QrCodePanel slug={slug} cafe={membership.name} publicUrl={`${SITE_URL}/${slug}`} />
     </div>
   );
 }

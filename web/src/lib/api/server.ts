@@ -9,9 +9,6 @@ import type { paths } from "./schema";
 /** Endereço da API para o código que roda no servidor (variável `API_URL`). */
 export const API_URL = process.env.API_URL ?? "http://localhost:8000";
 
-/** Endereço público do cardápio (o QR code aponta para cá). Mesmo valor que a API usa (WEB_PUBLIC_URL). */
-export const WEB_PUBLIC_URL = (process.env.WEB_PUBLIC_URL ?? "http://localhost:3000").replace(/\/$/, "");
-
 // Por que `await io()` nos dois helpers: o openapi-fetch chama o `fetch` com um objeto `Request`, e o
 // `fetch` instrumentado do Next lê o relógio nesse caso. Com Cache Components isso é um erro no modo dev
 // ("unstable value Date.now() while prerendering") se o componente não declarar que faz I/O. `io()`

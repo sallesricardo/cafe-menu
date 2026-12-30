@@ -4,13 +4,14 @@ import { Suspense } from "react";
 
 import { MenuView } from "@/components/menu/menu-view";
 import { getMenu } from "@/lib/menu";
+import { buildMenuMetadata, menuJsonLd, notFoundMetadata, safeJsonForScript } from "@/lib/seo";
 
 // Conteúdo estático por cafeteria: o slug vem da URL, mas o cardápio é o mesmo para todos.
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const menu = await getMenu(slug);
-  if (!menu) return { title: "Cardápio não encontrado" };
-  return { title: menu.cafe, description: `Cardápio de ${menu.cafe}` };
+  if (!menu) return notFoundMetadata; // status 200 por limitação do Next: sem noindex, o buscador indexaria a tela de erro
+  return buildMenuMetadata(menu);
 }
 
 export default function PublicMenuPage({ params }: PageProps<"/[slug]">) {
@@ -25,7 +26,13 @@ async function MenuContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const menu = await getMenu(slug);
   if (!menu) notFound();
-  return <MenuView menu={menu} />;
+  return (
+    <>
+      {/* Dados estruturados para buscadores: o JSON é escapado para não conseguir fechar o <script> */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonForScript(menuJsonLd(menu)) }} />
+      <MenuView menu={menu} />
+    </>
+  );
 }
 
 function MenuSkeleton() {

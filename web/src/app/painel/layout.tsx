@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PanelHeader } from "@/components/panel/panel-header";
 import { SessionExpired } from "@/components/panel/session-expired";
 import { getMe } from "@/lib/auth";
+
+// Área privada: nunca aparece em buscadores
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // A casca (esqueleto) sai na hora; o usuário e o conteúdo chegam por streaming. Ler a sessão é
 // dado de requisição, então precisa ficar atrás de <Suspense> (ver docs/adr/0003 e o guia do Next
