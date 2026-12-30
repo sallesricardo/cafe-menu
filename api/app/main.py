@@ -6,7 +6,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.errors import install_error_handlers, request_id_middleware
-from app.routers import admin_branding, admin_categories, admin_items, auth, public, tenants
+from app.routers import (
+    admin_branding,
+    admin_categories,
+    admin_items,
+    admin_qrcode,
+    auth,
+    public,
+    tenants,
+)
 from app.schemas import ErrorResponse
 
 background_tasks: set = set()  # referências às revalidações em andamento
@@ -28,6 +36,7 @@ app.include_router(tenants.router)
 app.include_router(admin_categories.router)
 app.include_router(admin_items.router)
 app.include_router(admin_branding.router)
+app.include_router(admin_qrcode.router)
 app.include_router(public.router)
 
 

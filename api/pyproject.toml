@@ -13,6 +13,8 @@ dependencies = [
   "boto3>=1.36",
   "pyjwt>=2.8",
   "email-validator>=2.1",
+  "segno>=1.6",
+  "reportlab>=4.0",
 ]
 
 [dependency-groups]

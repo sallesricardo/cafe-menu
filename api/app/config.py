@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     max_image_bytes: int = 2 * 1024 * 1024
     # Invalidação do cache do cardápio no frontend (vazio = desligado)
     web_internal_url: str = "http://localhost:3000"
+    # Endereço público do frontend: o QR code aponta para {web_public_url}/{slug}
+    web_public_url: str = "http://localhost:3000"
     revalidate_secret: str = ""
 
     @model_validator(mode="after")

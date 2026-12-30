@@ -95,6 +95,21 @@ async function CafeDashboard({ params }: { params: Promise<{ slug: string }> }) 
           </Link>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>QR code</CardTitle>
+          <CardDescription>Imprima e coloque na mesa: quem escaneia abre o cardápio.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href={`/painel/${slug}/qrcode`}
+            className={buttonVariants({ variant: "outline", className: "self-start" })}
+          >
+            Ver QR code
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }

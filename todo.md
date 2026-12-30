@@ -136,7 +136,7 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - [x] **Dia 16 (seg):** rota `/[slug]` com renderização no servidor e cache (`proxy.ts` para resolver o tenant)
 - [x] **Dia 17 (ter):** layout mobile-first, categorias fixas no topo, busca
 - [x] **Dia 18 (qua):** tema por cafeteria (cores, logo, capa)
-- [ ] **Dia 19 (qui):** QR code por cafeteria, com download em PNG e PDF
+- [x] **Dia 19 (qui):** QR code por cafeteria, com download em PNG e PDF
 - [ ] **Dia 20 (sex):** SEO (metadados, Open Graph) e revalidação ao publicar
 
 **Marco: MVP completo.**
@@ -162,3 +162,22 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 ## Notas e próximos passos
 
 - Próximo passo: _(preencha ao fim de cada sessão)_
+
+## Dia 17: verificado no navegador
+
+- Medido em 375 px com toque (Chromium headless): sem overflow horizontal, busca com 16 px (sem zoom no iPhone), alvos de toque de 44 px, busca fixa no topo ao rolar, seção aberta por categoria sem ficar escondida atrás da faixa fixa.
+- Busca: sem acento e sem caixa, por nome e descrição; contagem acessível (`role=status`); botão limpar e Escape.
+- Tema por cafeteria (cores, logo, capa) é o Dia 18.
+
+## Dia 18: verificado
+
+- API: cor, logo e capa no tenant (migration 0007, com constraint de formato no banco), rotas `/admin/{slug}/branding`, tema no `GET /t/{slug}/menu`. Chaves de logo e capa presas ao tenant e ao tipo; troca e remoção apagam o arquivo antigo; mudança revalida o cardápio. 358 testes, quatro mutações pegas.
+- Web: contraste WCAG (texto preto ou branco, o que tiver mais contraste); cardápio com a cor, capa e logo; painel em `/painel/[slug]/aparencia`. Medido no navegador em 375 px: categorias com a cor da marca, texto branco, sem overflow.
+- Nota: a checagem de cor dentro do `saveColor` é uma segunda camada; o botão já a impede pela interface.
+
+## Dia 19: verificado
+
+- API: QR padrão (não Micro QR, que câmeras de celular nem sempre leem), PNG e PDF vetorial com o nome da cafeteria e o endereço. Downloads só para participantes; sem login, 401. Decodificado com zbarimg: PNG e PDF abrem `WEB_PUBLIC_URL/<slug>`. Orientação dos três marcadores verificada, e as mutações de espelhamento, rotação e Micro QR são pegas.
+- Web: tela `/painel/[slug]/qrcode` com prévia, downloads pelo proxy (cookie junto) e o endereço impresso. Ponta a ponta medida em produção.
+- Recomendação de impressão: pelo menos 3 cm, com margem branca.
+
