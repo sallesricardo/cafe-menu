@@ -90,7 +90,12 @@ export function menuJsonLd(menu: Menu): Record<string, unknown> {
           "@type": "MenuItem",
           name: item.name,
           ...(item.description ? { description: item.description } : {}),
-          offers: { "@type": "Offer", price: priceText(item.price_cents), priceCurrency: "BRL" },
+          offers: {
+            "@type": "Offer",
+            price: priceText(item.price_cents),
+            priceCurrency: "BRL",
+            availability: item.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          },
         })),
       })),
     },

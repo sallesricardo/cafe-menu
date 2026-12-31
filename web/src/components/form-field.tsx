@@ -97,3 +97,43 @@ export function FormSelect({ id, label, error, hint, children, ...props }: Commo
     </div>
   );
 }
+
+/** Caixa de seleção com rótulo e dica, ligadas por aria. O toque ocupa a linha inteira (44 px). */
+export function FormCheckbox({
+  id,
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="grid gap-1">
+      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+        <input
+          id={id}
+          name={id}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+          className="size-4 accent-[var(--brand,currentColor)]"
+        />
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="pl-7 text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -127,7 +127,21 @@ async function ItemsContent({ params }: { params: Promise<{ slug: string }> }) {
                       ) : null}
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{item.name}</span>
-                        <span className="block text-sm text-muted-foreground">{summarizeOptions(item.options)}</span>
+                        <span className="block text-sm text-muted-foreground">
+                          {summarizeOptions(item.options)}
+                          {!item.available || item.featured ? (
+                            <span className="mt-1 flex flex-wrap gap-1">
+                              {!item.available ? (
+                                <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                                  Esgotado
+                                </span>
+                              ) : null}
+                              {item.featured ? (
+                                <span className="rounded-full border px-2 py-0.5 text-xs">Destaque</span>
+                              ) : null}
+                            </span>
+                          ) : null}
+                        </span>
                       </span>
                       <span className="shrink-0 font-medium tabular-nums">{formatCents(item.price_cents)}</span>
                     </Link>

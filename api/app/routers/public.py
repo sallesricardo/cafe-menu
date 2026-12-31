@@ -42,6 +42,8 @@ async def get_menu(session: TenantSession, slug: str):
             name=item.name,
             description=item.description,
             price_cents=item.price_cents,
+            available=item.available,
+            featured=item.featured,
             options=item.options,
             image_url=MenuItemOut.image_url_for(item.image_key),
         )

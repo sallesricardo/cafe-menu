@@ -143,7 +143,7 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 
 ## Semana 5 — Recursos que dão diferencial (opcional)
 
-- [ ] **Dia 21 (seg):** disponibilidade do item (esgotado) e itens em destaque
+- [x] **Dia 21 (seg):** disponibilidade do item (esgotado) e itens em destaque
 - [ ] **Dia 22 (ter):** horários de funcionamento e aviso de "fechado"
 - [ ] **Dia 23 (qua):** i18n pt/en no cardápio público
 - [ ] **Dia 24 (qui):** contagem simples de visualizações por item e painel de métricas
@@ -188,4 +188,9 @@ Ritmo: 1 a 2 h por dia, 5 dias por semana, 6 semanas (30 dias).
 - JSON-LD escapado: um nome de item com `</script>` não quebra o bloco. Mutação do escape é pega pelos testes.
 - Revalidação ao salvar: já existe desde o Dia 16. A descrição muda na segunda visita após a alteração, como o restante do cache (ADR-005).
 - Sitemap não foi feito: exigiria listar as cafeterias publicamente, uma decisão de produto.
+
+## Dia 21: verificado
+
+- API: `available` e `featured` no item (migration 0008, padrão disponível e sem destaque, linhas antigas preservadas). Esgotado continua no cardápio; alteração parcial não mexe no outro campo; nulo e tipo errado dão 422; equipe não altera; alteração revalida o cardápio. Mutações pegas nos dois pontos.
+- Web: seção "Destaques" no topo (some durante a busca), selo "Esgotado" no cartão e na lista do painel, checkboxes no formulário, schema.org com `InStock`/`OutOfStock`. Medido em 375 px: sem overflow, sem erros.
 

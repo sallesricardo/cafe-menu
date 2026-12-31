@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { useItemImage } from "./use-item-image";
 import { FormAlert } from "@/components/form-alert";
-import { FormField, FormSelect, FormTextarea } from "@/components/form-field";
+import { FormCheckbox, FormField, FormSelect, FormTextarea } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
@@ -44,6 +44,8 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
   const [current, setCurrent] = useState(item); // última versão salva (para saber o que mudou)
   const [name, setName] = useState(item?.name ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
+  const [available, setAvailable] = useState(item?.available ?? true);
+  const [featured, setFeatured] = useState(item?.featured ?? false);
   const [price, setPrice] = useState(item ? centsToInput(item.price_cents) : "");
   const [categoryId, setCategoryId] = useState(item?.category_id ?? defaultCategoryId ?? "");
 
@@ -108,6 +110,8 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
               category_id: categoryId,
               name: cleanName,
               description: cleanDescription,
+              available,
+              featured,
               price_cents: parsed.cents,
             },
           }),
@@ -120,6 +124,8 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
       const changes: ItemUpdate = {};
       if (cleanName !== current.name) changes.name = cleanName;
       if (cleanDescription !== current.description) changes.description = cleanDescription;
+      if (available !== current.available) changes.available = available;
+      if (featured !== current.featured) changes.featured = featured;
       if (parsed.cents !== current.price_cents) changes.price_cents = parsed.cents;
       if (categoryId !== current.category_id) changes.category_id = categoryId;
       if (Object.keys(changes).length === 0) {
@@ -224,6 +230,22 @@ export function ItemForm({ slug, categories, item, defaultCategoryId }: Props) {
           error={fieldErrors.price}
           disabled={busy}
           required
+        />
+        <FormCheckbox
+          id="available"
+          label="Disponível"
+          checked={available}
+          onChange={setAvailable}
+          hint="Desmarque quando o item esgotar: ele continua no cardápio, marcado como esgotado."
+          disabled={busy}
+        />
+        <FormCheckbox
+          id="featured"
+          label="Destaque"
+          checked={featured}
+          onChange={setFeatured}
+          hint="Aparece na seção de destaques, no topo do cardápio público."
+          disabled={busy}
         />
         <FormTextarea
           id="description"

@@ -10,6 +10,8 @@ const item = (id: string, name: string, price: number, description: string | nul
   price_cents: price,
   options: [],
   image_url: null,
+  available: true,
+  featured: false,
 });
 const THEME = { primary_color: null, logo_url: null, cover_url: null };
 const MENU: Menu = {
@@ -95,10 +97,25 @@ describe("menuJsonLd", () => {
         "@type": "MenuItem",
         name: "Espresso",
         description: "Curto",
-        offers: { "@type": "Offer", price: "8.00", priceCurrency: "BRL" },
+        offers: { "@type": "Offer", price: "8.00", priceCurrency: "BRL", availability: "https://schema.org/InStock" },
       },
-      { "@type": "MenuItem", name: "Latte", offers: { "@type": "Offer", price: "12.50", priceCurrency: "BRL" } },
+      {
+        "@type": "MenuItem",
+        name: "Latte",
+        offers: { "@type": "Offer", price: "12.50", priceCurrency: "BRL", availability: "https://schema.org/InStock" },
+      },
     ]);
+  });
+
+  it("item esgotado vira OutOfStock no schema.org", () => {
+    const soldOut: Menu = {
+      ...MENU,
+      categories: [{ id: "c", name: "X", items: [{ ...item("9", "Torta", 500), available: false }] }],
+    };
+    const offer = (
+      menuJsonLd(soldOut) as { hasMenu: { hasMenuSection: { hasMenuItem: { offers: { availability: string } }[] }[] } }
+    ).hasMenu.hasMenuSection[0].hasMenuItem[0].offers;
+    expect(offer.availability).toBe("https://schema.org/OutOfStock");
   });
 
   it("sem imagem não tem o campo image", () => {

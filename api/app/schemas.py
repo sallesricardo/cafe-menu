@@ -140,6 +140,8 @@ class ItemCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     description: str | None = Field(default=None, max_length=500)
     price_cents: PriceCents
+    available: bool = True
+    featured: bool = False
 
     @field_validator("description")
     @classmethod
@@ -154,6 +156,8 @@ class ItemUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=80)
     description: str | None = Field(default=None, max_length=500)  # null limpa a descrição
     price_cents: PriceCents | None = None
+    available: bool | None = None
+    featured: bool | None = None
 
     @field_validator("description")
     @classmethod
@@ -162,7 +166,7 @@ class ItemUpdate(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> "ItemUpdate":
-        _no_nulls(self, ("category_id", "name", "price_cents"))
+        _no_nulls(self, ("category_id", "name", "price_cents", "available", "featured"))
         return self
 
 
@@ -175,6 +179,8 @@ class ItemOut(BaseModel):
     description: str | None
     price_cents: int
     position: int
+    available: bool
+    featured: bool
     options: list[OptionOut]
     image_key: str | None = Field(default=None, exclude=True)  # interno: a API expõe só a URL
 
@@ -252,6 +258,8 @@ class MenuItemOut(BaseModel):
     name: str
     description: str | None
     price_cents: int
+    available: bool
+    featured: bool
     options: list[OptionOut]
     image_url: str | None
 

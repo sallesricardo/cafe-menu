@@ -108,6 +108,8 @@ async def create_item(body: ItemCreate, access: Manager):
         name=body.name,
         description=body.description,
         price_cents=body.price_cents,
+        available=body.available,
+        featured=body.featured,
         position=await _next_item_position(session, body.category_id),
     )
     item.options = []  # coleção vazia já carregada: evita lazy-load ao serializar
@@ -135,7 +137,7 @@ async def update_item(item_id: uuid.UUID, body: ItemUpdate, access: Manager):
         await _category_or_404(session, new_category)
         item.position = await _next_item_position(session, new_category)  # vai para o fim
         item.category_id = new_category
-    for field in ("name", "description", "price_cents"):
+    for field in ("name", "description", "price_cents", "available", "featured"):
         if field in data:
             setattr(item, field, data[field])
 

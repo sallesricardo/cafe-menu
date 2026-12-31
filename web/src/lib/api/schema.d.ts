@@ -564,6 +564,16 @@ export interface components {
             description?: string | null;
             /** Price Cents */
             price_cents: number;
+            /**
+             * Available
+             * @default true
+             */
+            available: boolean;
+            /**
+             * Featured
+             * @default false
+             */
+            featured: boolean;
         };
         /** ItemOrderIn */
         ItemOrderIn: {
@@ -590,6 +600,10 @@ export interface components {
             price_cents: number;
             /** Position */
             position: number;
+            /** Available */
+            available: boolean;
+            /** Featured */
+            featured: boolean;
             /** Options */
             options: components["schemas"]["OptionOut"][];
             /** Image Url */
@@ -605,6 +619,10 @@ export interface components {
             description?: string | null;
             /** Price Cents */
             price_cents?: number | null;
+            /** Available */
+            available?: boolean | null;
+            /** Featured */
+            featured?: boolean | null;
         };
         /** LoginIn */
         LoginIn: {
@@ -672,6 +690,10 @@ export interface components {
             description: string | null;
             /** Price Cents */
             price_cents: number;
+            /** Available */
+            available: boolean;
+            /** Featured */
+            featured: boolean;
             /** Options */
             options: components["schemas"]["OptionOut"][];
             /** Image Url */

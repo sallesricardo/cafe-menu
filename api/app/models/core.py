@@ -142,6 +142,10 @@ class Item(UUIDPrimaryKey, Timestamps, TenantOwned, Base):
     name: Mapped[str]
     description: Mapped[str | None]
     price_cents: Mapped[int]
+    # Disponibilidade (Dia 21): item esgotado continua no cardápio, marcado como indisponível
+    available: Mapped[bool] = mapped_column(default=True, server_default="true")
+    # Destaque (Dia 21): aparece na seção de destaques do cardápio público
+    featured: Mapped[bool] = mapped_column(default=False, server_default="false")
     image_key: Mapped[str | None]  # caminho do objeto no armazenamento (não é a URL)
     position: Mapped[int] = mapped_column(default=0, server_default="0")
 

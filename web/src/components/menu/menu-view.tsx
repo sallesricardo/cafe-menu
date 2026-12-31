@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { brandStyle } from "@/lib/brand";
 import { summarizeOptions } from "@/lib/items";
 import type { Menu } from "@/lib/menu";
-import { countItems, filterCategories, normalizeText } from "@/lib/menu-search";
+import { countItems, featuredItems, filterCategories, normalizeText } from "@/lib/menu-search";
 import { formatCents } from "@/lib/money";
 
 type Item = Menu["categories"][number]["items"][number];
@@ -22,12 +22,15 @@ export function MenuView({ menu }: { menu: Menu }) {
   const searchId = useId();
   const allCategories = useMemo(() => menu.categories.filter((c) => c.items.length > 0), [menu]);
   const shown = useMemo(() => filterCategories(allCategories, query), [allCategories, query]);
+  const featured = useMemo(() => featuredItems(allCategories), [allCategories]);
 
   const searching = normalizeText(query) !== "";
   const style = brandStyle(menu.theme.primary_color);
   const branded = style !== undefined;
   const found = countItems(shown);
   const hasAnything = allCategories.length > 0;
+  // Destaques some durante a busca: a busca mostra só o que casa, em ordem de categoria
+  const showFeatured = !searching && featured.length > 0;
 
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") setQuery("");
@@ -108,6 +111,18 @@ export function MenuView({ menu }: { menu: Menu }) {
             {shown.length > 0 && !searching ? (
               <nav aria-label="Categorias" className="-mx-4 mt-2 overflow-x-auto px-4">
                 <ul className="flex gap-2 pb-1">
+                  {showFeatured ? (
+                    <li>
+                      <a
+                        href="#c-destaques"
+                        className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm ${
+                          branded ? "bg-[var(--brand)] text-[var(--brand-foreground)]" : "border hover:bg-accent"
+                        }`}
+                      >
+                        Destaques
+                      </a>
+                    </li>
+                  ) : null}
                   {shown.map((category) => (
                     <li key={category.id}>
                       <a
@@ -129,6 +144,21 @@ export function MenuView({ menu }: { menu: Menu }) {
             <p className="py-10 text-center text-muted-foreground">Tente outra palavra.</p>
           ) : (
             <div className="grid gap-10 pt-2">
+              {showFeatured ? (
+                <section id="c-destaques" aria-labelledby="h-destaques" className="scroll-mt-40">
+                  <h2
+                    id="h-destaques"
+                    className={`mb-3 text-lg font-semibold ${branded ? "border-b-2 border-[var(--brand)] pb-1" : ""}`}
+                  >
+                    Destaques
+                  </h2>
+                  <ul className="grid gap-3">
+                    {featured.map((item) => (
+                      <MenuItemCard key={`destaque-${item.id}`} item={item} />
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
               {shown.map((category) => (
                 <section
                   key={category.id}
@@ -159,6 +189,8 @@ export function MenuView({ menu }: { menu: Menu }) {
 
 function MenuItemCard({ item }: { item: Item }) {
   const hasOptions = item.options.length > 0;
+  // Esgotado continua na lista, com o selo: o cliente vê que existe, mas não pode pedir
+  const soldOut = !item.available;
   return (
     <li className="flex gap-3 rounded-xl border bg-card p-3">
       {item.image_url ? (
@@ -167,7 +199,14 @@ function MenuItemCard({ item }: { item: Item }) {
       ) : null}
       <div className="grid min-w-0 flex-1 gap-1">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-medium">{item.name}</h3>
+          <h3 className="font-medium">
+            {item.name}
+            {soldOut ? (
+              <span className="ml-2 rounded-full bg-muted px-2 py-0.5 align-middle text-xs font-normal text-muted-foreground">
+                Esgotado
+              </span>
+            ) : null}
+          </h3>
           <p className="shrink-0 font-medium tabular-nums">{formatCents(item.price_cents)}</p>
         </div>
         {item.description ? <p className="text-sm text-muted-foreground">{item.description}</p> : null}

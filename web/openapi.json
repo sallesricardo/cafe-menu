@@ -2298,6 +2298,16 @@
             "maximum": 10000000.0,
             "minimum": 0.0,
             "title": "Price Cents"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": true
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured",
+            "default": false
           }
         },
         "type": "object",
@@ -2360,6 +2370,14 @@
             "type": "integer",
             "title": "Position"
           },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionOut"
@@ -2388,6 +2406,8 @@
           "description",
           "price_cents",
           "position",
+          "available",
+          "featured",
           "options",
           "image_url"
         ],
@@ -2444,6 +2464,28 @@
               }
             ],
             "title": "Price Cents"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "featured": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Featured"
           }
         },
         "type": "object",
@@ -2591,6 +2633,14 @@
             "type": "integer",
             "title": "Price Cents"
           },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionOut"
@@ -2616,6 +2666,8 @@
           "name",
           "description",
           "price_cents",
+          "available",
+          "featured",
           "options",
           "image_url"
         ],

@@ -15,6 +15,8 @@ const item = (id: string, name: string, price: number, description: string | nul
   price_cents: price,
   options: [],
   image_url: null,
+  available: true,
+  featured: false,
 });
 const NO_THEME = { primary_color: null, logo_url: null, cover_url: null };
 const MENU: Menu = {
@@ -141,5 +143,54 @@ describe("MenuView", () => {
     );
     expect((container.querySelector("main") as HTMLElement).style.getPropertyValue("--brand")).toBe("#123456");
     expect(screen.queryByAltText(/Capa de|Logo de/)).not.toBeInTheDocument();
+  });
+
+  const WITH_STATUS: Menu = {
+    ...MENU,
+    categories: [
+      {
+        id: "c1",
+        name: "Cafés",
+        items: [
+          { ...item("1", "Espresso", 800), featured: true },
+          { ...item("2", "Latte", 1000), available: false },
+        ],
+      },
+      { id: "c2", name: "Salgados", items: [{ ...item("3", "Pão de queijo", 600), featured: true }] },
+    ],
+  };
+
+  it("mostra a seção de destaques no topo, com os itens em destaque de todas as categorias", () => {
+    render(<MenuView menu={WITH_STATUS} />);
+    const destaques = screen.getByRole("region", { name: "Destaques" });
+    expect(
+      within(destaques)
+        .getAllByRole("heading", { level: 3 })
+        .map((h) => h.textContent?.replace("Esgotado", "").trim()),
+    ).toEqual(["Espresso", "Pão de queijo"]);
+    expect(screen.getByRole("link", { name: "Destaques" })).toHaveAttribute("href", "#c-destaques");
+  });
+
+  it("sem nenhum destaque, não há seção nem chip de destaques", () => {
+    render(<MenuView menu={MENU} />);
+    expect(screen.queryByRole("region", { name: "Destaques" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Destaques" })).not.toBeInTheDocument();
+  });
+
+  it("item esgotado continua listado, com o selo", () => {
+    render(<MenuView menu={WITH_STATUS} />);
+    const cafes = screen.getByRole("region", { name: "Cafés" });
+    expect(within(cafes).getByRole("heading", { level: 3, name: /Latte/ })).toBeInTheDocument();
+    expect(within(cafes).getByText("Esgotado")).toBeInTheDocument();
+    expect(within(cafes).queryByText("Esgotado", { selector: "h3 *" })).toBeInTheDocument();
+  });
+
+  it("durante a busca a seção de destaques some, e a busca encontra o item esgotado", async () => {
+    const user = userEvent.setup();
+    render(<MenuView menu={WITH_STATUS} />);
+    await user.type(search("x"), "latte");
+    expect(screen.queryByRole("region", { name: "Destaques" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: /Latte/ })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 item encontrado");
   });
 });

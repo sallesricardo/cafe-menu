@@ -28,6 +28,8 @@ const ITEM: Item = {
   position: 0,
   options: [],
   image_url: null,
+  available: true,
+  featured: false,
 };
 const LIST = `/painel/${SLUG}/itens`;
 
@@ -75,7 +77,14 @@ describe("criar", () => {
 
     expect(client.POST).toHaveBeenCalledWith("/admin/{slug}/items", {
       params: { path: { slug: SLUG } },
-      body: { category_id: "c1", name: "Espresso", description: "Curto e forte", price_cents: 950 },
+      body: {
+        category_id: "c1",
+        name: "Espresso",
+        description: "Curto e forte",
+        price_cents: 950,
+        available: true,
+        featured: false,
+      },
     });
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(`${LIST}/i9`));
   });
@@ -388,5 +397,25 @@ describe("excluir", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Erro interno do servidor");
     expect(router.push).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Excluir item" })).toBeEnabled();
+  });
+
+  it("envia disponibilidade e destaque ao criar, e só o que mudou ao editar", async () => {
+    client.POST.mockResolvedValue(ok({ ...ITEM, id: "i9" }, 201));
+    const created = create({ defaultCategoryId: "c1" });
+    await type(created, "Nome", "X");
+    await type(created, "Preço (R$)", "10");
+    await created.click(screen.getByLabelText("Destaque"));
+    await submit(created, "Criar item");
+    await waitFor(() => expect(client.POST).toHaveBeenCalled());
+    expect(client.POST.mock.calls[0][1].body).toMatchObject({ available: true, featured: true });
+  });
+
+  it("marcar 'Disponível' como desmarcado vai como available: false na alteração", async () => {
+    client.PATCH.mockResolvedValue(ok({ ...ITEM, available: false }));
+    const user = edit();
+    await user.click(screen.getByLabelText("Disponível"));
+    await submit(user, "Salvar alterações");
+    await waitFor(() => expect(client.PATCH).toHaveBeenCalled());
+    expect(client.PATCH.mock.calls[0][1].body).toEqual({ available: false });
   });
 });

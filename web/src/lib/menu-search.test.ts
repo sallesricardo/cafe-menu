@@ -10,6 +10,8 @@ const item = (id: string, name: string, description: string | null = null) => ({
   price_cents: 100,
   options: [],
   image_url: null,
+  available: true,
+  featured: false,
 });
 const cats: MenuCategory[] = [
   { id: "c1", name: "Cafés", items: [item("1", "Espresso"), item("2", "Café com leite", "Leite vaporizado")] },

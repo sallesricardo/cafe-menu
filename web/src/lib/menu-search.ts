@@ -30,3 +30,8 @@ export function filterCategories(categories: readonly MenuCategory[], query: str
 export function countItems(categories: readonly MenuCategory[]): number {
   return categories.reduce((total, category) => total + category.items.length, 0);
 }
+
+/** Itens em destaque, de todas as categorias, na ordem em que aparecem (esgotado também aparece). */
+export function featuredItems(categories: readonly MenuCategory[]): MenuCategory["items"] {
+  return categories.flatMap((category) => category.items.filter((item) => item.featured));
+}
